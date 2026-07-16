@@ -1,0 +1,98 @@
+<section id="projects" class="projects-section">
+  <!-- SVG Luma Matte mask for wipe transition -->
+ <svg style="display: none;" width="0" height="0">
+    <defs>
+      <mask id="lumaMaskWipe">
+        <rect width="100%" height="100%" fill="white"/>
+        <path fill="black" d="M 100,0 Q 80,-5 80,50 Q 80,105 100,100 L 100,100 L 100,0 Z"/>
+      </mask>
+    </defs>
+  </svg>
+
+  <div class="proj-section-header">
+    <h2 class="proj-section-title">My <span class="proj-accent">Projects</span></h2>
+    <p class="proj-section-sub">Klik kategori untuk melihat semua karya.</p>
+  </div>
+
+  <div class="proj-categories-grid">
+
+    <!-- 1. Graphic Design -->
+    <div class="proj-cat-card" data-category="graphic" id="proj-cat-graphic">
+      <div class="proj-cat-preview">
+        <img
+          class="proj-cat-thumb"
+          src="./assets/projects/Graphic Design/(1) Logo ArtwarsFestival 2025.png"
+          alt="Graphic Design Preview"
+          loading="lazy"
+        />
+        <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-content">
+          <span class="proj-cat-label">01</span>
+          <h3 class="proj-cat-title">Graphic Design</h3>
+          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Video & Motion Graphic -->
+    <div class="proj-cat-card" data-category="video" id="proj-cat-video">
+      <div class="proj-cat-preview proj-cat-video-preview">
+        <video
+          class="proj-cat-thumb proj-cat-video-thumb"
+          src="./assets/projects/Video & Motion Graphic/(1) Intro Vlog.mp4"
+          muted
+          loop
+          autoplay
+          playsinline
+          preload="metadata"
+        ></video>
+        <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-content">
+          <span class="proj-cat-label">02</span>
+          <h3 class="proj-cat-title">Video & Motion Graphic</h3>
+          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Photography -->
+    <div class="proj-cat-card" data-category="photo" id="proj-cat-photo">
+      <div class="proj-cat-preview">
+        <img
+          class="proj-cat-thumb"
+          src="./assets/projects/Photographi/(1).MOV"
+          alt="Photography Preview"
+          loading="lazy"
+        />
+        <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-content">
+          <span class="proj-cat-label">03</span>
+          <h3 class="proj-cat-title">Photography</h3>
+          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Code Project -->
+    <div class="proj-cat-card" data-category="code" id="proj-cat-code">
+      <div class="proj-cat-preview proj-cat-code-preview">
+        <!-- Code project image preview yang berputar -->
+        <div class="proj-code-container">
+          <img 
+            class="proj-cat-thumb proj-code-preview"
+            src="./assets/projects/Code Project/SmartVault.png"
+            alt="Code Project Preview"
+            loading="lazy"
+          />
+        </div>
+        <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-content">
+          <span class="proj-cat-label">04</span>
+          <h3 class="proj-cat-title">Code Project</h3>
+          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

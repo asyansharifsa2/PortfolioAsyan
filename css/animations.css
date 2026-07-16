@@ -1,0 +1,114 @@
+/* ANIMATIONS.CSS - Snappy 2D Motion Graphics Keyframes & Transitions */
+
+/* POP-IN SPRING ANIMATION */
+.pop-in {
+  animation: mographPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes mographPop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* FADE SLIDE UP FOR SECTIONS */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Snappy shake for badges */
+.shake-snappy {
+  animation: shakeSnappy 0.3s ease-in-out;
+}
+
+@keyframes shakeSnappy {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(-5deg); }
+  40% { transform: rotate(5deg); }
+  60% { transform: rotate(-3deg); }
+  80% { transform: rotate(3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Wiggle for placeholders */
+.wiggle-flat {
+  animation: wiggleFlat 6s ease-in-out infinite;
+}
+
+@keyframes wiggleFlat {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(1deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+/* Shine sweep on hover — same effect as skills cards */
+@keyframes shine-sweep {
+  100% { left: 200%; }
+}
+
+.shine-hover,
+.nav-link,
+.btn-flat,
+.social-icon-btn,
+.sw-icon,
+.proj-cat-card,
+.skills-card,
+.stat-card,
+.contact-btn,
+.info-icon {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine-hover::after,
+.nav-link::after,
+.btn-flat::after,
+.social-icon-btn::after,
+.sw-icon::after,
+.proj-cat-card::after,
+.skills-card::after,
+.stat-card::after,
+.contact-btn::after,
+.info-icon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.shine-hover:hover::after,
+.nav-link:hover::after,
+.btn-flat:hover::after,
+.social-icon-btn:hover::after,
+.sw-icon:hover::after,
+.proj-cat-card:hover::after,
+.skills-card:hover::after,
+.stat-card:hover::after,
+.contact-btn:hover::after,
+.info-icon:hover::after {
+  animation: shine-sweep 0.6s ease-out forwards;
+}

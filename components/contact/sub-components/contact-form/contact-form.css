@@ -1,0 +1,107 @@
+/* === Scoped Contact Form Styles === */
+.flat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.flat-label {
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  cursor: none !important;
+}
+
+.flat-input {
+  width: 100%;
+  padding: 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  border: none;
+  border-radius: 12px;
+  background-color: #f3f4f6;
+  color: var(--color-text);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
+  transition: all var(--transition-speed) var(--transition-ease);
+  cursor: none !important;
+}
+
+.flat-input:focus {
+  outline: none;
+  background-color: #fff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 2px rgba(124, 58, 237, 0.25);
+}
+
+.flat-input.textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+/* Contact action buttons — rounded & aligned */
+.contact-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.contact-btn {
+  flex: 1;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  min-height: 52px;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 999px;
+  cursor: none !important;
+  text-decoration: none;
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  white-space: nowrap;
+}
+
+.contact-btn--submit {
+  background-color: #4ade80;
+  color: var(--text-color);
+}
+
+.contact-btn--whatsapp {
+  background-color: #25d366;
+  color: #fff;
+}
+
+.contact-btn:hover {
+  transform: scale(1.03);
+}
+
+.contact-btn:active {
+  transform: scale(0.98);
+}
+
+.form-status {
+  display: none;
+  font-weight: 800;
+  text-align: center;
+  font-size: 13px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f3f4f6;
+}
+
+@media (max-width: 480px) {
+  .contact-actions {
+    flex-direction: column;
+  }
+}

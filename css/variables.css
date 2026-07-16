@@ -1,0 +1,28 @@
+:root {
+  /* Flat Colors */
+  --color-bg: #fff8f0;
+  --color-primary: #ff5252;
+  --color-secondary: #448aff;
+  --color-accent: #ffeb3b;
+  --color-text: #1a1a1a;
+  
+  /* Borders */
+  --border-width: 3px;
+  --border-color: #1a1a1a;
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 16px;
+  --border-radius-pill: 9999px;
+  
+  /* Solid Drop Shadows (No Blur) */
+  --shadow-color: #1a1a1a;
+  --shadow-sm: 4px 4px 0px var(--shadow-color);
+  --shadow-md: 8px 8px 0px var(--shadow-color);
+  --shadow-lg: 12px 12px 0px var(--shadow-color);
+  
+  /* Transitions */
+  --transition-speed: 0.2s;
+  --transition-ease: ease-out;
+
+  
+}

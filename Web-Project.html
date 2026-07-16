@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Projects — Gallery</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  
+  <style>
+    /* --- Base Resets --- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Poppins', sans-serif; 
+      background: var(--bg-color); 
+      color: var(--text-color); 
+      min-height: 100vh; 
+      overflow-x: hidden; 
+      cursor: none; 
+    }
+
+    /* --- Toolbar Section --- */
+    .toolbar { 
+      position: sticky; 
+      top: 0; 
+      z-index: 100; 
+      width: 100%; 
+      background: rgba(255, 255, 255, 0.95); 
+      backdrop-filter: blur(10px); 
+      border-bottom: 1px solid var(--border-bottom); 
+      padding: 16px 32px; 
+      display: flex; 
+      align-items: center; 
+      gap: 16px; 
+    }
+    
+    .toolbar-title { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; flex: 1; }
+    
+    .toolbar-close { 
+      background: var(--tombol-color); 
+      color: var(--bg-color); 
+      border-radius: 30px; 
+      padding: 8px 20px; 
+      font-weight: 700; 
+      font-size: 13px; 
+      cursor: none; 
+      transition: all 0.3s ease; 
+      text-decoration: none; 
+      border: none; 
+      outline: none; 
+    }
+    
+    .toolbar-close:hover { 
+      background: var(--warning-color); 
+      color: var(--bg-color); 
+      transform: translateY(-2px); 
+      box-shadow: none; 
+    }
+
+    /* --- Gallery Grid --- */
+    .gal-grid { display: flex; flex-wrap: wrap; gap: 16px; padding: 32px; }
+    
+    .gal-item { 
+      height: 260px; 
+      border-radius: 16px; 
+      overflow: hidden; 
+      cursor: none; 
+      position: relative; 
+      flex-grow: 1; 
+      opacity: 0; 
+      transform: translateY(20px); 
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+      will-change: transform, opacity;
+      
+      /* Noise Effect applied here */
+      background-color: var(--color-green);
+      background-image: var(--noise-bg);
+      background-blend-mode: overlay;
+    }
+    
+    .gal-item:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+    
+    .gal-item img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); 
+    }
+    
+    .gal-item:hover img { transform: scale(1.03); }
+    
+    /* Overlay Title */
+    .gal-item::after { 
+      content: attr(data-title); 
+      position: absolute; 
+      inset: 0; 
+      display: flex; 
+      align-items: flex-end; 
+      padding: 24px 20px; 
+      background: linear-gradient(
+        to top, 
+        var(--color-green) 0%, 
+        color-mix(in srgb, var(--color-green), transparent 80%) 70%, 
+        transparent 100%
+      ); 
+      color: var(--bg-color); 
+      font-size: 14px; 
+      font-weight: 700; 
+      opacity: 0; 
+      transition: opacity 0.4s ease; 
+      pointer-events: none; 
+    }
+    
+    .gal-item:hover::after { opacity: 1; }
+
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span class="toolbar-title">Web Projects</span>
+    <button class="toolbar-close" onclick="goBackToMainContent()">✕ Kembali</button>
+  </div>
+
+  <div class="gal-grid" id="gallery-container"></div>
+
+  <script src="./js/gallery-cursor.js"></script>
+  <script src="./js/gallery-web.js"></script>
+</body>
+</html>

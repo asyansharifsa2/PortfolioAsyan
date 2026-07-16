@@ -1,0 +1,221 @@
+/* === About Section — Redesign matching reference === */
+.about-section {
+  padding: 48px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 48px;
+  align-items: flex-start;
+}
+
+/* ── Left: Photo Column ── */
+.about-photo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.profile-photo-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Fancy multi-colour border */
+.photo-border-frame {
+  position: relative;
+  border-radius: 18px;
+  padding: 4px;
+  background: linear-gradient(135deg,
+    #7c3aed 0%,
+    #2563eb 25%,
+    #ec4899 50%,
+    #f59e0b 75%,
+    #10b981 100%
+  );
+  box-shadow:
+    0 4px 20px rgba(124, 58, 237, 0.2);
+  animation: borderPulse 4s ease-in-out infinite;
+}
+
+@keyframes borderPulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(124, 58, 237, 0.2); }
+  50% { box-shadow: 0 8px 32px rgba(236, 72, 153, 0.25); }
+}
+
+.profile-real-photo {
+  display: block;
+  width: 240px;
+  height: 300px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 14px;
+  border: none;
+}
+
+/* Instagram tag below photo */
+.photo-instagram-tag {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  color: #555;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* Deco star */
+.about-deco-star {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  font-size: 26px;
+  color: var(--color-yellow);
+  animation: starSpin 6s linear infinite;
+}
+
+@keyframes starSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+/* ── Right: Bio Column ── */
+.about-bio-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+.about-me-heading {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.about-me-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: clamp(24px, 3.5vw, 36px);
+  color: var(--color-blue);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-star-icon {
+  color: var(--color-yellow);
+  font-size: 0.85em;
+  display: inline-block;
+  animation: starFloat 3s ease-in-out infinite;
+}
+
+@keyframes starFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(15deg); }
+}
+
+.about-bio-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #333;
+  max-width: 560px;
+  text-align: justify;
+}
+
+/* ── Software Skills ── */
+.software-skills-block {
+  margin-top: 4px;
+}
+
+.software-skills-label {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  color: var(--text-color);
+  margin-bottom: 12px;
+}
+
+.software-icons-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sw-icon-wrapper {
+  position: relative;
+}
+
+.sw-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 13px;
+  color: #fff;
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: none !important;
+  background-color: transparent;
+  overflow: hidden;
+}
+
+/* Image-based icon */
+.sw-icon.sw-img-icon {
+  background-color: transparent;
+  padding: 0;
+}
+
+.sw-icon.sw-img-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
+.sw-icon:hover {
+  transform: translate(-2px, -2px);
+}
+
+.sw-icon:active {
+  transform: translate(1px, 1px);
+}
+
+/* Individual icon brand colors (fallback jika bukan img) */
+.ae-icon { background: #9999FF; }
+.ai-icon { background: #FF9A00; }
+.ps-icon { background: #31A8FF; }
+.cc-icon { background: #000000; }
+.figma-icon { background: #F24E1E; }
+.davinci-icon { background: #FF6B35; }
+.canva-icon { background: #00C4CC; }
+.vscode-icon { background: #0078D4; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .about-photo-col {
+    align-items: center;
+  }
+
+  .about-bio-col {
+    padding-top: 0;
+  }
+}

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photography Gallery — Asyan Portfolio</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  
+  <style>
+    /* =========================================
+       1. RESET & BASE
+       ========================================= */
+    *, *::before, *::after { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body { 
+      font-family: 'Poppins', sans-serif; 
+      background: var(--bg-color, #ffffff); 
+      color: var(--text-color, #000); 
+      min-height: 100vh; 
+      overflow-x: hidden; 
+      overflow-y: auto !important; /* Memastikan halaman bisa discroll */
+      cursor: none; 
+    }
+    
+    /* =========================================
+       2. TOOLBAR
+       ========================================= */
+    .toolbar { 
+      position: sticky; 
+      top: 0; 
+      z-index: 100; 
+      width: 100%; 
+      background: rgba(255, 255, 255, 0.95); 
+      backdrop-filter: blur(10px); 
+      border-bottom: 1px solid var(--border-bottom, #eaeaea); 
+      padding: 16px 32px; 
+      display: flex; 
+      align-items: center; 
+      gap: 16px; 
+    }
+    
+    .toolbar-title { 
+      font-weight: 900; 
+      font-size: 18px; 
+      letter-spacing: 0.5px; 
+      flex: 1; 
+    }
+    
+    .toolbar-count { 
+      font-size: 13px; 
+      font-weight: 700; 
+      color: var(--text-muted, #888); 
+      letter-spacing: 1px; 
+    }
+    
+    /* SYNCED: Toolbar Close persis seperti halaman sebelumnya */
+    .toolbar-close { 
+      background: var(--tombol-color, #111); 
+      color: var(--bg-color, #fff); 
+      border-radius: 30px; 
+      padding: 8px 20px; 
+      font-weight: 700; 
+      font-size: 13px; 
+      cursor: none; 
+      transition: all 0.3s ease; 
+      text-decoration: none;
+      border: none;
+      outline: none;
+    }
+    
+    .toolbar-close:hover { 
+      background: var(--warning-color); 
+      color: var(--bg-color, #fff); 
+      transform: translateY(-2px); 
+      box-shadow: none;
+      outline: none;
+    }
+
+    .toolbar-close:focus {
+      outline: none;
+      box-shadow: none;
+    }
+    
+    /* =========================================
+       3. GALLERY GRID & ITEM
+       ========================================= */
+    .gal-grid { 
+      display: flex; 
+      flex-wrap: wrap; 
+      gap: 16px; 
+      padding: 32px; 
+    }
+    
+    .gal-item { 
+      height: 260px; 
+      border-radius: 16px; 
+      border: none; 
+      overflow: hidden; 
+      cursor: none; 
+      background: #f0f0f0; 
+      position: relative; 
+      flex-grow: 1;
+      opacity: 0; 
+      transform: translateY(20px); 
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+      will-change: transform, opacity;
+    }
+    
+    .gal-item:hover { 
+      transform: translateY(-5px); 
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15); 
+    }
+    
+    .gal-item video, 
+    .gal-item img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      display: block; 
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); 
+      will-change: transform;
+    }
+    
+    .gal-item:hover video, 
+    .gal-item:hover img { 
+      transform: scale(1.03); 
+    }
+    
+    /* Gradient Overlay (Disamakan menjadi var hijau) */
+    .gal-item::after { 
+      content: attr(data-title); 
+      position: absolute; 
+      inset: 0; 
+      display: flex; 
+      align-items: flex-end; 
+      padding: 24px 20px; 
+      background: linear-gradient(
+        to top, 
+        var(--color-yellow) 0%, 
+        color-mix(in srgb, var(--color-yellow), transparent 80%) 70%, 
+        transparent 100%
+      ); 
+      color: #fff; 
+      font-size: 14px; 
+      font-weight: 700; 
+      opacity: 0; 
+      transition: opacity 0.4s ease; 
+      pointer-events: none; 
+    }
+    
+    .gal-item:hover::after { 
+      opacity: 1; 
+    }
+    
+    /* =========================================
+       4. LIGHTBOX
+       ========================================= */
+    .lightbox { 
+      display: none; 
+      position: fixed; 
+      inset: 0; 
+      background: rgba(0,0,0,0.95); 
+      z-index: 9999; 
+      flex-direction: column; 
+      align-items: center; 
+      justify-content: center; 
+      padding: 20px; 
+      backdrop-filter: blur(5px); 
+    }
+    
+    .lightbox.active { 
+      display: flex; 
+      animation: fadeIn 0.3s ease; 
+    }
+    
+    .lb-close { 
+      position: absolute; 
+      top: 24px; 
+      right: 32px; 
+      background: rgba(255,255,255,0.1); 
+      color: #fff; 
+      border: none; 
+      border-radius: 30px; 
+      padding: 10px 24px; 
+      font-weight: 700; 
+      font-size: 13px; 
+      cursor: none; /* Disamakan kursornya */
+      transition: 0.3s; 
+    }
+    
+    .lb-close:hover { 
+      background: #fff; 
+      color: #000; 
+    }
+    
+    .lb-media { 
+      max-width: 90vw; 
+      max-height: 80vh; 
+      border-radius: 12px; 
+      box-shadow: 0 10px 50px rgba(0,0,0,0.5); 
+    }
+    
+    .lb-caption { 
+      margin-top: 20px; 
+      color: #fff; 
+      font-size: 16px; 
+      font-weight: 700; 
+    }
+
+    /* =========================================
+       5. KEYFRAMES
+       ========================================= */
+    @keyframes fadeInUp { 
+      to { opacity: 1; transform: translateY(0); } 
+    }
+    @keyframes fadeIn { 
+      from { opacity: 0; } 
+      to { opacity: 1; } 
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span class="toolbar-title">Photography Gallery</span>
+    <span class="toolbar-count" id="karya-count">0 KARYA</span>
+    <button class="toolbar-close" onclick="goBackToMainContent()">✕ Kembali</button>
+  </div>
+
+  <div class="gal-grid" id="gallery-container"></div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lb-close" onclick="closeLightbox()">✕ Tutup</button>
+    <img class="lb-media" id="lb-img" src="" alt="" style="display:none" />
+    <video class="lb-media" id="lb-video" controls playsinline style="display:none"></video>
+    <p class="lb-caption" id="lb-caption"></p>
+  </div>
+
+  <script src="./js/gallery-cursor.js"></script>
+  <script src="./js/gallery-photo.js"></script>
+</body>
+</html>

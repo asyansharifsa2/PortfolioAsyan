@@ -1,0 +1,128 @@
+/* INTRO.CSS - Interactive Intro Screen Styles */
+#intro-section {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 990; /* Under custom cursor, above main content */
+  background-color: var(--bg-color);
+  transition: transform 1.2s cubic-bezier(0.76, 0, 0.24, 1), 
+              opacity 1.2s cubic-bezier(0.76, 0, 0.24, 1),
+              visibility 1.2s;
+  box-sizing: border-box;
+}
+
+
+/* Background Grid (Modified to support custom variables) */
+#BackgroundGrid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background-color: var(--bg-color);
+  background-image: 
+    linear-gradient(to right, #e2e2e2 1px, transparent 1px),
+    linear-gradient(to right, #e2e2e2 1px, transparent 1px),
+    linear-gradient(to bottom, #e2e2e2 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 1; 
+  transition: transform 0.4s ease, opacity 0.8s ease-out;
+  animation: gerakKebawah 2s linear infinite;
+}
+
+@keyframes gerakKebawah {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 40px; 
+  }
+}
+
+/* Hover scales grid */
+#hitbox:hover ~ #BackgroundGrid {
+  transform: scale(1.1);
+}
+
+#BackgroundGrid.menipis {
+  opacity: 0;
+}
+
+/* Hitbox for click action */
+#hitbox {
+  position: absolute;
+  width: clamp(260px, 55vw, 800px);
+  height: clamp(90px, 10vw, 180px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 30;
+}
+
+/* Centered Animation Title Container */
+#anim {
+  width: 100vw; /* Ganti dari 150vw agar tidak overflow horizontal */
+  height: 100vh;
+  display: flex; /* Tambahkan flex untuk pemusatan yang lebih baik */
+  justify-content: center;
+  align-items: center;
+  animation: floatAnim 5s ease-in-out infinite;
+}
+
+#anim svg {
+  transform: scale(1.0); /* Turunkan dari 1.4 untuk layar besar */
+  transform-origin: center center;
+}
+
+@keyframes floatAnim {
+  0% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(0deg); }
+  50% { transform: translateY(0px) rotate(0deg); }
+  75% { transform: translateY(8px) rotate(-1deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE VIEW (Maksimal 768px)
+   ========================================== */
+@media screen and (max-width: 768px) {
+  
+  /* Kecilkan skala tulisan PORTFOLIO agar tidak terpotong */
+  #anim svg {
+    transform: scale(0.6); /* Turunkan dari 1.0 ke 0.6 untuk layar seluler */
+  }
+
+  /* Perkecil area klik (hitbox) */
+  #hitbox {
+    width: 80vw;
+    height: 100px;
+  }
+}
+
+/* ==========================================
+   ANIMASI LOTTIE PELANGI (KIRI BAWAH)
+   ========================================== */
+#pelangi-anim {
+  position: absolute;
+  top: 55%;
+  right: 57%; /* Memindahkan posisi ke kiri bawah */
+  width: 60%; /* Sesuaikan ukuran lebar Lottie */
+  height: 60%; /* Sesuaikan ukuran tinggi Lottie */
+  z-index: 20; 
+  pointer-events: none; /* Mencegah elemen ini memblokir klik mouse */
+  
+  /* Posisi awal: tersembunyi di bawah layar */
+  transform: translateY(100%) rotate(35deg);
+  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Class saat animasi dimunculkan ke layar */
+#pelangi-anim.muncul {
+  transform: translateY(0) rotate(35deg);
+}

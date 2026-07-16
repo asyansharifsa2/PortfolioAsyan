@@ -1,0 +1,325 @@
+/* === Projects Section — 4 Kategori Cards dengan Liquid Wipe === */
+
+.projects-section {
+  padding: 48px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Section header */
+.proj-section-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.proj-section-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: clamp(24px, 3.5vw, 36px);
+  margin-bottom: 8px;
+}
+
+.proj-accent {
+  color: var(--color-green);
+}
+
+.proj-section-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* 2×2 grid */
+.proj-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+/* ── Category Card ── */
+.proj-cat-card {
+  border-radius: 20px;
+  border: none;
+  box-shadow: none;
+  overflow: hidden;
+  cursor: none;
+  background: #f9f9f9;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  /* Entrance state */
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proj-cat-card.proj-cat-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.proj-cat-card:hover {
+  transform: translate(-3px, -3px);
+}
+
+.proj-cat-card:active {
+  transform: translate(1px, 1px);
+}
+
+/* ── Preview Area ── */
+.proj-cat-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+  background: var(--color-gray);
+  flex-shrink: 0;
+}
+
+/* ── Permanent gradient overlay (always visible behind content) ── */
+.proj-cat-preview::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, 
+    rgba(0,0,0,0.65) 0%, 
+    rgba(0,0,0,0.3) 40%, 
+    transparent 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Category-specific gradient tint overlay */
+#proj-cat-graphic .proj-cat-preview::before {
+  background: linear-gradient(to top, 
+    rgba(245,11,11,0.5) 0%, 
+    rgba(245,11,11,0.15) 30%, 
+    transparent 100%);
+}
+#proj-cat-video .proj-cat-preview::before {
+  background: linear-gradient(to top, 
+    rgba(37,99,235,0.5) 0%, 
+    rgba(37,99,235,0.15) 30%, 
+    transparent 100%);
+}
+#proj-cat-photo .proj-cat-preview::before {
+  background: linear-gradient(to top, 
+    rgba(245,158,11,0.5) 0%, 
+    rgba(245,158,11,0.15) 30%, 
+    transparent 100%);
+}
+#proj-cat-code .proj-cat-preview::before {
+  background: linear-gradient(to top, 
+    rgba(16,185,129,0.5) 0%, 
+    rgba(16,185,129,0.15) 30%, 
+    transparent 100%);
+}
+
+/* ── Wipe Overlay (Luma Matte with hard-edge curved mask) ── */
+.proj-cat-wipe-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  background: none;
+  pointer-events: none;
+  display: none; /* Hidden by default, shown during wipe */
+  transform: translateX(100%);
+  -webkit-mask-image: url(#lumaMaskWipe);
+  mask-image: url(#lumaMaskWipe);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Warna solid untuk wipe - hard edge without gradient */
+#proj-cat-graphic .proj-cat-wipe-overlay { 
+  background: #f50b0b;
+}
+#proj-cat-video .proj-cat-wipe-overlay { 
+  background: #2563eb;
+}
+#proj-cat-photo .proj-cat-wipe-overlay { 
+  background: #f59e0b;
+}
+#proj-cat-code .proj-cat-wipe-overlay { 
+  background: #10b981;
+}
+
+/* Thumbnail image */
+.proj-cat-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  will-change: transform, opacity;
+}
+
+.proj-cat-card:hover .proj-cat-thumb {
+  transform: scale(1.05);
+}
+
+/* Video thumbnail */
+.proj-cat-video-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Content on top of image ── */
+.proj-cat-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 24px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.proj-cat-label {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.proj-cat-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 24px;
+  color: #fff;
+  line-height: 1.1;
+  text-shadow: 1px 1px 3px rgba(255, 255, 255, 0);
+}
+
+.proj-cat-wipe-text {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  margin-top: 8px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.3s ease;
+}
+
+.proj-cat-card:hover .proj-cat-wipe-text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Code Project Dekoratif ── */
+.proj-cat-code-preview {
+  background: #ffffff;
+}
+
+.proj-code-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.proj-code-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: opacity 0.3s ease;
+  will-change: opacity;
+}
+
+.proj-code-deco {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 28px;
+  gap: 6px;
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.proj-code-line {
+  color: #e6edf3;
+  white-space: nowrap;
+}
+
+.proj-code-line.pl {
+  padding-left: 20px;
+}
+
+.code-kw  { color: #ff7b72; }
+.code-var { color: #79c0ff; }
+.code-key { color: #e6edf3; }
+.code-str { color: #a5d6ff; }
+
+/* ── Card Info Bar ── */
+.proj-cat-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: none;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.proj-cat-label {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.proj-cat-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: 15px;
+  color: #fff;
+  flex: 1;
+  margin: 0;
+}
+
+.proj-cat-arrow {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--text-color);
+  flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.proj-cat-card:hover .proj-cat-arrow {
+  transform: translate(3px, -3px) scale(1.2);
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .proj-categories-grid {
+    grid-template-columns: 1fr;
+  }
+}

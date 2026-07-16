@@ -1,0 +1,58 @@
+/* === Scoped Skill Card Styles === */
+.flat-card.skill-card {
+  background-color: var(--color-bg);
+  border: none;
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition: transform var(--transition-speed) var(--transition-ease);
+}
+
+.flat-card.skill-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.skill-category-title {
+  padding: 1rem 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  border-bottom: none;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.yellow-bg { background-color: var(--color-accent); }
+.blue-bg { background-color: var(--color-secondary); color: white; }
+.pink-bg { background-color: #f472b6; }
+.green-bg { background-color: #4ade80; }
+.purple-bg { background-color: #c084fc; }
+
+.skill-list {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.skill-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.progress-border {
+  height: 16px;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  background-color: #f0f0f0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-right: none;
+}
