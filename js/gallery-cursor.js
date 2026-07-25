@@ -1,15 +1,15 @@
 // Minimal custom cursor for standalone gallery pages
 (function(){
+  // Langsung hentikan script jika perangkat berbasis sentuh / tidak ada hover (HP/Tablet)
+  if (window.matchMedia("(hover: none)").matches) {
+    return;
+  }
+
   const INTERACTIVE_SEL = "a, button, input, textarea, select, [role='button'], .btn-flat, .proj-cat-card, .gal-item, .toolbar-close";
 
-  // Insert style for circle (Hidden automatically on touch devices)
+  // Insert style for circle
   const style = document.createElement('style');
   style.textContent = `
-    @media (hover: none) and (pointer: coarse) {
-      #Circle {
-        display: none !important;
-      }
-    }
     #Circle {
       position: fixed;
       top: 0;
