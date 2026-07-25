@@ -21,6 +21,12 @@ const projectFiles = [
   "(17) Feeds Smancio Artvolution.png",
   "(18) Feeds Organigram OSIS.png",
   "(19) Feeds Organigram Ketua Ekskul.png",
+  "(20) Poster List Lomba Smancio Competition 2025.jpg",
+"(21) Frame SG Smancio Competition 2025.jpg",
+"(22) Barcket list Smancio Competition 2025.jpg",
+"(23) Poster Coming Soon Smancio Competition 2024.jpg",
+"(24) Frame SG Smancio Competition 2024.jpg",
+"(25) Feeds Call To Action.jpg",
 ];
 
 function getOrderNumber(filename) {
