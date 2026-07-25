@@ -5,6 +5,13 @@ import { mountMainContent } from '../components/main-content/index.js';
 // 1. FUNGSI INISIALISASI KURSOR KOSTUM
 // ==========================================
 function initCustomCursor() {
+  // Jika di perangkat mobile/touch (tidak ada hover), hapus elemen kursor dan batalkan
+  if (window.matchMedia("(hover: none)").matches) {
+    const circle = document.getElementById('Circle');
+    if (circle) circle.remove();
+    return;
+  }
+
   const circle = document.getElementById('Circle');
   if (!circle) return;
   circle.style.pointerEvents = 'none'; 
@@ -68,15 +75,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   try { sessionStorage.removeItem('skipIntro'); } catch(e){}
 
   // --- D. EKSEKUSI ALUR HALAMAN ---
-// --- D. EKSEKUSI ALUR HALAMAN ---
-if (skipIntro === 'true') {
+  if (skipIntro === 'true') {
     // 1. Hancurkan intro
     introSection.remove(); 
     
     // 2. Pastikan state awal sesuai CSS (opacity: 0, turun 20px)
     mainContent.hidden = false;
-    mainContent.classList.remove('hidden'); // Jika kamu masih pakai ini di HTML
-    mainContent.classList.remove('fade-in'); // Tahan dulu transisinya!
+    mainContent.classList.remove('hidden'); 
+    mainContent.classList.remove('fade-in'); 
 
     // 3. Muat HTML komponen ke dalam DOM
     await mountMainContent(mainContent);
@@ -86,30 +92,21 @@ if (skipIntro === 'true') {
     document.body.style.overflowX = 'hidden';
 
     // 5. JEDA SEJENAK UNTUK RENDER CSS (Mencegah kedipan jelek)
-    // setTimeout akan memberi waktu browser menerapkan gaya ke elemen baru
     setTimeout(() => {
-      // Sekarang baru picu animasinya! Elemen akan naik dan muncul perlahan
       mainContent.classList.add('fade-in');
       
       // Refresh ScrollTrigger setelah layout benar-benar stabil
       if (typeof ScrollTrigger !== 'undefined') {
         ScrollTrigger.refresh();
       }
-    }, 50); // Jeda 50ms sudah lebih dari cukup
+    }, 50); 
 
-    // 6. Nyalakan kursor
+    // 6. Nyalakan kursor (akan otomatis terhapus jika di HP)
     initCustomCursor(); 
     
   } else {
     // KONDISI 2: NORMAL FLOW (Pengunjung Baru)
-    
-    // 1. Jalankan intro terlebih dahulu
     await mountIntro(introSection, mainContent);
-    
-    // 2. Muat main content setelah intro selesai/dimulai
     await mountMainContent(mainContent);
-    
-    // Catatan: Pastikan di dalam file mountIntro kamu, kursor (initCustomCursor) 
-    // dinyalakan setelah animasi intro selesai.
   }
 });
