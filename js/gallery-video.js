@@ -48,15 +48,12 @@ async function loadGallery() {
     const item = projectFiles[i];
     const cleanTitle = getCleanTitle(item);
     
-    // Buat card tanpa menunggu metadata
     validCount++;
     counterElement.textContent = `${validCount} KARYA`;
 
     const card = document.createElement('div');
     card.className = 'gal-item';
     card.setAttribute('data-title', cleanTitle);
-    
-    // Set rasio tetap 16/9 agar tidak butuh kalkulasi metadata
 
     if (item.isYouTube) {
       // YOUTUBE
@@ -80,11 +77,20 @@ async function loadGallery() {
       vidElement.playsInline = true;
       vidElement.preload = "metadata";
       
-      // Event listener sederhana untuk memutar saat di-hover
+      // Atur thumbnail agar langsung berada di 40% durasi setelah metadata dimuat
+      vidElement.addEventListener('loadedmetadata', () => {
+        if (vidElement.duration && !isNaN(vidElement.duration)) {
+          vidElement.currentTime = vidElement.duration * 0.4;
+        }
+      });
+      
+      // Event listener untuk memutar saat di-hover, dan kembali ke 40% saat mouse keluar
       card.onmouseenter = () => vidElement.play().catch(()=>{});
       card.onmouseleave = () => {
         vidElement.pause();
-        vidElement.currentTime = 0; // Reset ke awal
+        if (vidElement.duration && !isNaN(vidElement.duration)) {
+          vidElement.currentTime = vidElement.duration * 0.4; // Reset kembali ke 40%
+        }
       };
       
       card.onclick = () => openLocalVideo(vidUrl, cleanTitle);
@@ -100,7 +106,7 @@ async function loadGallery() {
   }
 }
 
-// Jangan lupa panggil di paling bawah file:
+// Panggil fungsi loadGallery
 loadGallery();
 
 function openLocalVideo(src, title) {
@@ -110,11 +116,10 @@ function openLocalVideo(src, title) {
   
   iframe.style.display = 'none';
   
-  // Reset video state untuk ensure clean playback
+  // Reset video state saat dibuka di lightbox agar mulai dari awal (0)
   video.pause();
   video.currentTime = 0;
   
-  // Set attributes SEBELUM src untuk ensure proper loading
   video.setAttribute('playsinline', '');
   video.setAttribute('webkit-playsinline', '');
   video.muted = false;
@@ -125,10 +130,8 @@ function openLocalVideo(src, title) {
   document.getElementById('lb-caption').textContent = title;
   lb.classList.add('active');
   
-  // Load media
   video.load();
   
-  // Attempt to play dengan delay kecil untuk ensure DOM ready
   setTimeout(() => {
     video.play().catch(e => {
       console.log("Autoplay blocked by browser. User can click play button on controls.");
@@ -172,7 +175,5 @@ function goBackToMainContent() {
     console.warn('Session storage error:', e);
   }
   
-  // HAPUS logika history.back()
-  // Paksa langsung ke URL agar main.js membaca status skipIntro dari awal
   window.location.assign('index.html?skipIntro=true#main-content');
 }
