@@ -111,15 +111,15 @@
     0 15px 12px rgba(0, 0, 0, 0.08);
 }
 
-/* Animasi Masuk 3D Rotate */
+/* Animasi Masuk 2D Slide Up (Sangat Ringan untuk Laptop Spesifikasi Rendah) */
 @keyframes polaroidEntrance {
   0% {
     opacity: 0;
-    transform: scale(0.6) rotateX(70deg) rotateY(-30deg) rotateZ(-20deg) translateY(50px);
+    transform: scale(0.9) translateY(40px);
   }
   100% {
     opacity: 1;
-    transform: scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateY(0);
+    transform: scale(1) translateY(0);
   }
 }
 
