@@ -139,17 +139,6 @@
   }
 }
 
-/* Elemen Dekorasi Bintang */
-.about-deco-star {
-  position: absolute;
-  top: -20px;
-  right: -20px;
-  font-size: 26px;
-  color: var(--color-yellow, #f59e0b);
-  animation: starSpin 6s linear infinite;
-  z-index: 5;
-}
-
 @keyframes starSpin {
   0% { transform: rotate(0deg) scale(1); }
   50% { transform: rotate(180deg) scale(1.15); }
