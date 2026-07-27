@@ -27,6 +27,8 @@ const projectFiles = [
 "(23) Poster Coming Soon Smancio Competition 2024.jpg",
 "(24) Frame SG Smancio Competition 2024.jpg",
 "(25) Feeds Call To Action.jpg",
+"(26) Feeds Smancio Competition 2025.jpg",
+"(27) Feeds MPLS 2025.jpg",
 ];
 
 function getOrderNumber(filename) {
