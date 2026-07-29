@@ -1,148 +1,81 @@
-/* === About Section — Redesign matching reference === */
-.about-section {
-  padding: 48px 0;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.about-grid {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 48px;
-  align-items: flex-start;
-}
-
-/* ── Left: Photo Column (Polaroid Redesign) ── */
+/* ── Left: Photo Column (Flat & Rounded Redesign) ── */
 .about-photo-col {
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
+  /* Animasi masuk sederhana (opsional) */
+  animation: flatEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
 }
 
-/* Wrapper Polaroid dengan Efek 3D */
-.polaroid-wrapper {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  perspective: 1000px; /* Diperlukan agar efek 3D rotasi terlihat nyata */
+/* Blok warna solid di belakang foto (pengganti bayangan) */
+.about-photo-col::before {
+  content: '';
+  position: absolute;
+  top: 12px; /* Jarak ke bawah */
+  left: 12px; /* Jarak ke kanan */
+  width: 270px;
+  height: 337px; /* Menyesuaikan aspect ratio 4/5 */
+  background: #eff6ff; /* Biru muda solid */
+  border-radius: 24px;
+  z-index: 0;
+  transition: all 0.3s ease;
 }
 
-/* Kartu Polaroid */
-.polaroid-card {
+/* Wrapper Foto Flat & Rounded */
+.about-image-wrapper {
   position: relative;
   width: 270px;
+  aspect-ratio: 4 / 5; /* Proporsi foto potret yang rapi */
+  border-radius: 24px; /* Sudut sangat membulat */
   background: #ffffff;
-  padding: 16px 16px 24px 16px; /* Bagian bawah tebal khas polaroid */
-  border-radius: 4px; /* Sudut sedikit tegas layaknya kertas foto */
-  box-shadow: 
-    0 8px 16px rgba(0, 0, 0, 0.12),
-    0 2px 4px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  
-  /* Titik rotasi pas di tengah */
-  transform-origin: center center;
-  
-  /* Animasi Masuk: 3D Rotate */
-  animation: polaroidEntrance 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  
-  /* Transisi halus ketika di-hover */
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
-  overflow: hidden; /* Menjaga kilatan flash tetap di dalam bingkai polaroid */
-}
-
-/* Bingkai Foto Dalam Polaroid */
-.polaroid-photo-frame {
-  width: 100%;
-  height: 250px;
-  background: #222;
+  border: 2px solid #e2e8f0; /* Garis tepi tegas tanpa bayangan */
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  z-index: 1;
+  transition: transform 0.3s ease, border-color 0.3s ease;
 }
 
 /* Foto Asli */
-.polaroid-real-photo {
-  display: block;
+.about-real-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
-}
-
-/* Teks Caption Polaroid (Font Architects Daughter) */
-.polaroid-caption {
-  margin-top: 18px;
-  font-family: 'Architects Daughter', cursive; /* Menggunakan Architects Daughter */
-  font-size: 21px; /* Disesuaikan agar proporsional */
-  font-weight: 400;
-  color: #2c2c2c;
-  text-align: center;
-  letter-spacing: 0.5px;
-  transform: rotate(-3deg); /* Sedikit miring natural */
-  user-select: none;
-}
-
-/* Efek Kilatan Jepretan Kamera (Flash Shutter) */
-.camera-flash {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: #ffffff;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 10;
-  
-  /* Animasi Kilatan Jepretan Kamera setelah loading */
-  animation: cameraFlashAnim 1s ease-out 0.4s forwards;
+  transition: transform 0.5s ease;
 }
 
 /* ==========================================
    EFEK HOVER & ANIMASI
    ========================================== */
 
-/* Efek Hover: Membesar dan Miring Estetis */
-.polaroid-card:hover {
-  transform: scale(1.08) rotate(2deg); /* Membesar dan sedikit miring */
-  box-shadow: 
-    0 20px 38px rgba(0, 0, 0, 0.15),
-    0 15px 12px rgba(0, 0, 0, 0.08);
+/* Saat foto di-hover: Terangkat sedikit dan garis tepi menyala */
+.about-photo-col:hover .about-image-wrapper {
+  transform: translate(-4px, -4px); /* Terangkat ke atas dan kiri */
+  border-color: #bfdbfe;
 }
 
-/* Animasi Masuk 3D Rotate */
-@keyframes polaroidEntrance {
+/* Saat di-hover: Blok warna belakang ikut membesar sedikit / geser */
+.about-photo-col:hover::before {
+  transform: translate(4px, 4px); /* Bergeser ke arah berlawanan */
+  background: #dbeafe; /* Warna biru sedikit lebih gelap */
+}
+
+/* Zoom halus pada foto di dalam frame */
+.about-photo-col:hover .about-real-photo {
+  transform: scale(1.05);
+}
+
+/* Animasi Masuk Flat */
+@keyframes flatEntrance {
   0% {
     opacity: 0;
-    transform: scale(0.6) rotateX(70deg) rotateY(-30deg) rotateZ(-20deg) translateY(50px);
+    transform: translateY(30px);
   }
   100% {
     opacity: 1;
-    transform: scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateY(0);
+    transform: translateY(0);
   }
-}
-
-/* Animasi Kilatan Kamera (Camera Flash) */
-@keyframes cameraFlashAnim {
-  0% {
-    opacity: 0;
-  }
-  10% {
-    opacity: 1; /* Cahaya flash menyala instan */
-  }
-  15% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0; /* Meredup perlahan */
-  }
-}
-
-@keyframes starSpin {
-  0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.15); }
-  100% { transform: rotate(360deg) scale(1); }
 }
 
 /* ── Right: Bio Column ── */
