@@ -78,27 +78,6 @@
   }
 }
 
-/* --- Flat & Rounded Username Tag --- */
-.about-username-tag {
-  margin-top: 24px; /* Memberi jarak dari foto */
-  font-family: 'Poppins', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  color: #2563eb; /* Biru terang */
-  background: #eff6ff; /* Background biru sangat muda */
-  padding: 8px 20px;
-  border-radius: 24px; /* Sudut membulat sempurna (pill) */
-  border: 2px solid #bfdbfe; /* Garis tepi senada */
-  z-index: 1;
-  transition: all 0.3s ease;
-  cursor: default;
-}
-
-.about-username-tag:hover {
-  background: #dbeafe;
-  transform: translateY(-2px);
-}
-
 /* ── Right: Bio Column ── */
 .about-bio-col {
   display: flex;
