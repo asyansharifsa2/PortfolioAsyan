@@ -1,6 +1,6 @@
 <section id="projects" class="projects-section">
   <!-- SVG Luma Matte mask for wipe transition -->
- <svg style="display: none;" width="0" height="0">
+  <svg style="display: none;" width="0" height="0">
     <defs>
       <mask id="lumaMaskWipe">
         <rect width="100%" height="100%" fill="white"/>
@@ -11,10 +11,10 @@
 
   <div class="proj-section-header">
     <h2 class="proj-section-title">My <span class="proj-accent">Projects</span></h2>
-    <p class="proj-section-sub">Klik kategori untuk melihat semua karya.</p>
+    <p class="proj-section-sub">Klik kategori untuk melihat semua karya secara langsung di sini.</p>
   </div>
 
-  <div class="proj-categories-grid">
+  <div class="proj-categories-grid" id="proj-categories-grid">
 
     <!-- 1. Graphic Design -->
     <div class="proj-cat-card" data-category="graphic" id="proj-cat-graphic">
@@ -76,7 +76,6 @@
     <!-- 4. Code Project -->
     <div class="proj-cat-card" data-category="code" id="proj-cat-code">
       <div class="proj-cat-preview proj-cat-code-preview">
-        <!-- Code project image preview yang berputar -->
         <div class="proj-code-container">
           <img 
             class="proj-cat-thumb proj-code-preview"
@@ -94,5 +93,28 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- Dynamic Inline Expansion View -->
+  <div id="proj-expansion-view" class="proj-expansion-view hidden" style="display: none;">
+    <div class="proj-expansion-header">
+      <div class="proj-expansion-header-info">
+        <span class="proj-expansion-title" id="proj-expansion-title">Graphic Design Collection</span>
+        <span class="proj-expansion-count" id="proj-expansion-count">0 KARYA</span>
+      </div>
+      <button class="proj-expansion-close" id="proj-expansion-close-btn">✕ Tutup</button>
+    </div>
+    <div class="proj-expansion-body">
+      <div class="gal-grid" id="proj-expansion-grid"></div>
+    </div>
+  </div>
+
+  <!-- Shared Inline Lightbox -->
+  <div class="lightbox" id="proj-lightbox" style="display: none;">
+    <button class="lb-close" id="proj-lightbox-close-btn">✕ Tutup</button>
+    <img class="lb-media" id="proj-lb-img" src="" alt="" style="display:none" />
+    <video class="lb-media" id="proj-lb-video" controls playsinline style="display:none"></video>
+    <iframe class="lb-iframe" id="proj-lb-iframe" allow="autoplay; fullscreen" style="display:none"></iframe>
+    <p class="lb-caption" id="proj-lb-caption"></p>
   </div>
 </section>

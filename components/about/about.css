@@ -33,13 +33,11 @@
 .polaroid-card {
   position: relative;
   width: 270px;
-  background: #ffffff;
+  background: var(--bg-color);
   padding: 16px 16px 24px 16px; /* Bagian bawah tebal khas polaroid */
   border-radius: 4px; /* Sudut sedikit tegas layaknya kertas foto */
-  box-shadow: 
-    0 8px 16px rgba(0, 0, 0, 0.12),
-    0 2px 4px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 6px 6px 0px var(--text-color);
+  border: 3px solid var(--text-color);
   
   /* Titik rotasi pas di tengah */
   transform-origin: center center;
@@ -48,7 +46,7 @@
   animation: polaroidEntrance 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
   
   /* Transisi halus ketika di-hover */
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease;
   overflow: hidden; /* Menjaga kilatan flash tetap di dalam bingkai polaroid */
 }
 
@@ -56,7 +54,7 @@
 .polaroid-photo-frame {
   width: 100%;
   height: 250px;
-  background: #222;
+  background: var(--color-polaroid-dark);
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.1);
 }
@@ -76,7 +74,7 @@
   font-family: 'Architects Daughter', cursive; /* Menggunakan Architects Daughter */
   font-size: 21px; /* Disesuaikan agar proporsional */
   font-weight: 400;
-  color: #2c2c2c;
+  color: var(--color-caption);
   text-align: center;
   letter-spacing: 0.5px;
   transform: rotate(-3deg); /* Sedikit miring natural */
@@ -90,7 +88,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: #ffffff;
+  background: var(--bg-color);
   opacity: 0;
   pointer-events: none;
   z-index: 10;
@@ -105,10 +103,9 @@
 
 /* Efek Hover: Membesar dan Miring Estetis */
 .polaroid-card:hover {
-  transform: scale(1.08) rotate(2deg); /* Membesar dan sedikit miring */
-  box-shadow: 
-    0 20px 38px rgba(0, 0, 0, 0.15),
-    0 15px 12px rgba(0, 0, 0, 0.08);
+  transform: scale(1.08) rotate(2deg) translate(-4px, -4px); /* Membesar, sedikit miring, dan geser ke atas kiri */
+  box-shadow: 12px 12px 0px var(--text-color);
+  border-color: var(--color-blue);
 }
 
 /* Animasi Masuk 3D Rotate */
@@ -185,7 +182,7 @@
 .about-bio-text {
   font-size: 14px;
   line-height: 1.7;
-  color: #333;
+  color: var(--color-charcoal);
   max-width: 560px;
   text-align: justify;
 }
@@ -225,7 +222,9 @@
   font-weight: 900;
   font-size: 13px;
   color: #fff;
-  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 2px solid var(--text-color);
+  box-shadow: 2px 2px 0px var(--text-color);
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.15s ease;
   cursor: none !important;
   background-color: transparent;
   overflow: hidden;
@@ -247,21 +246,23 @@
 
 .sw-icon:hover {
   transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0px var(--text-color);
 }
 
 .sw-icon:active {
   transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--text-color);
 }
 
 /* Individual icon brand colors (fallback jika bukan img) */
-.ae-icon { background: #9999FF; }
-.ai-icon { background: #FF9A00; }
-.ps-icon { background: #31A8FF; }
-.cc-icon { background: #000000; }
-.figma-icon { background: #F24E1E; }
-.davinci-icon { background: #FF6B35; }
-.canva-icon { background: #00C4CC; }
-.vscode-icon { background: #0078D4; }
+.ae-icon { background: var(--color-brand-ae); }
+.ai-icon { background: var(--color-brand-ai); }
+.ps-icon { background: var(--color-brand-ps); }
+.cc-icon { background: var(--color-brand-cc); }
+.figma-icon { background: var(--color-brand-figma); }
+.davinci-icon { background: var(--color-brand-davinci); }
+.canva-icon { background: var(--color-brand-canva); }
+.vscode-icon { background: var(--color-brand-vscode); }
 
 /* Responsive */
 @media (max-width: 900px) {
