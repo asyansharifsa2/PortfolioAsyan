@@ -82,8 +82,8 @@
 /* FLAT CARD COMPONENT */
 .flat-card {
   background-color: var(--bg-color);
-  border: none;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border: 2px solid var(--text-color);
+  box-shadow: 4px 4px 0px var(--text-color);
   border-radius: var(--radius-md);
   overflow: hidden;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -244,17 +244,17 @@
 }
 
 .stat-card {
-  border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 2px solid var(--text-color);
+  box-shadow: 3px 3px 0px var(--text-color);
   padding: 12px 8px;
   text-align: center;
   border-radius: var(--radius-md);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .stat-card:hover {
-  transform: translate(0, -2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px var(--text-color);
 }
 
 .stat-number {
@@ -342,19 +342,19 @@
   justify-content: center;
   gap: 7px;
   font-weight: 800;
-  border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 2px solid var(--text-color);
+  box-shadow: 3px 3px 0px var(--text-color);
   border-radius: var(--radius-sm);
   transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-  padding: 9px 18px;
+  padding: 8px 16px;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .btn-flat.sm {
-  padding: 5px 11px;
+  padding: 4px 10px;
   font-size: 11px;
 }
 
@@ -363,13 +363,13 @@
 }
 
 .btn-flat:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px) translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--text-color);
 }
 
 .btn-flat:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transform: translateY(0) translate(0, 0);
+  box-shadow: 1px 1px 0px var(--text-color);
 }
 
 /* CONTACT SECTION */
