@@ -1,6 +1,6 @@
-/* === Skills Section — Experience + Abilities Two-Card Layout === */
+/* === Skills Section — Compact & Modern Layout === */
 .skills-section {
-  padding: 48px 0;
+  padding: 32px 0;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -8,110 +8,172 @@
 .skills-two-col-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 16px;
   margin-top: 0;
 }
 
-/* Each card */
+/* --- Base Card Styles --- */
 .skills-card {
-  background: #f9f9f9;
-  border: none;
-  border-radius: 20px;
-  box-shadow: none;
-  padding: 24px 20px;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  padding: 24px;
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 0.3s ease;
 }
 
 .skills-card:hover {
-  transform: scale(1.03);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.2);
 }
 
-/* Shine effect handled globally in animations.css */
-
-/* Card title like reference */
+/* --- Card Titles & Icons --- */
 .skills-card-title {
   font-family: 'Poppins', sans-serif;
-  font-weight: 900;
-  font-size: 26px;
-  color: var(--color-blue);
+  font-weight: 700;
+  font-size: 22px;
+  color: #1e40af;
   margin-bottom: 20px;
   position: relative;
+  z-index: 1;
 }
 
-/* Experience card accent */
-.experience-card .skills-card-title {
-  color: #1e40af;
+.experience-card .skills-card-title::before {
+  content: '💼';
+  margin-right: 8px;
+  font-size: 20px;
 }
 
-/* Abilities card accent */
-.abilities-card .skills-card-title {
-  color: #1e40af;
+.abilities-card .skills-card-title::before {
+  content: '⚡';
+  margin-right: 8px;
+  font-size: 20px;
 }
 
-/* Deco blobs in background */
+/* --- Deco Blobs in Background --- */
 .experience-card::before {
   content: '';
   position: absolute;
-  bottom: -60px;
-  left: -60px;
-  width: 200px;
-  height: 200px;
-  background: rgba(37, 99, 235, 0.06);
+  bottom: -40px;
+  left: -40px;
+  width: 150px;
+  height: 150px;
+  background: rgba(37, 99, 235, 0.05);
   border-radius: 50%;
   pointer-events: none;
+  z-index: 0;
 }
 
 .abilities-card::before {
   content: '';
   position: absolute;
-  top: -60px;
-  right: -60px;
-  width: 200px;
-  height: 200px;
-  background: rgba(124, 58, 237, 0.05);
+  top: -40px;
+  right: -40px;
+  width: 150px;
+  height: 150px;
+  background: rgba(124, 58, 237, 0.04);
   border-radius: 50%;
   pointer-events: none;
+  z-index: 0;
 }
 
-/* Exp blocks */
+/* --- Experience Timeline Blocks --- */
 .exp-block {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+  padding-left: 16px;
+  border-left: 2px solid #e2e8f0;
+  position: relative;
+  transition: all 0.3s ease;
+  z-index: 1;
 }
 
 .exp-block:last-child {
   margin-bottom: 0;
 }
 
+.exp-block::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  background-color: #cbd5e1;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.exp-block:hover {
+  border-left-color: #2563eb;
+}
+
+.exp-block:hover::before {
+  background-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
 .exp-block-heading {
   font-family: 'Poppins', sans-serif;
-  font-weight: 800;
-  font-size: 17px;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   color: #2563eb;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .exp-item {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.6;
-  color: #333;
-  font-weight: 600;
+  color: #4b5563;
+  font-weight: 400;
+  margin: 0;
 }
 
-/* Entrance animation */
+/* --- Abilities Tags / Pills --- */
+.skills-tags-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.skill-tag {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #bfdbfe;
+  transition: all 0.2s ease;
+  cursor: default;
+}
+
+.skill-tag:hover {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(37, 99, 235, 0.15);
+}
+
+/* --- Entrance Animations --- */
 .skills-card.about-enter-left {
   opacity: 0;
-  transform: translateX(-40px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(-30px);
+  transition: opacity 0.65s ease-out, transform 0.65s ease-out;
 }
 
 .skills-card.about-enter-right {
   opacity: 0;
-  transform: translateX(40px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
-              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+  transform: translateX(30px);
+  transition: opacity 0.65s ease-out 0.15s, transform 0.65s ease-out 0.15s;
 }
 
 .skills-card.about-enter-active {
@@ -119,9 +181,10 @@
   transform: translateX(0) !important;
 }
 
-/* Responsive */
+/* --- Responsive Layout --- */
 @media (max-width: 768px) {
   .skills-two-col-grid {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
 }
