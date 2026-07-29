@@ -17,6 +17,7 @@
 }
 
 /* Wrapper Foto - Polos Tanpa Shadow & Hover */
+/* Wrapper Foto - Polos Tanpa Shadow (Ditambah Transisi) */
 .about-image-wrapper {
   position: relative;
   width: 270px;
@@ -26,14 +27,32 @@
   border: 2px solid #e2e8f0;
   overflow: hidden;
   z-index: 1;
+  /* Tambahan: Transisi halus untuk animasi mengangkat */
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* Foto Asli */
+/* Foto Asli (Ditambah Transisi) */
 .about-real-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  /* Tambahan: Transisi halus untuk zoom foto */
+  transition: transform 0.5s ease;
+}
+
+/* ==========================================
+   EFEK HOVER ANIMASI (CLEAN & FLAT)
+   ========================================== */
+
+/* 1. Bingkai terangkat ke atas sedikit saat di-hover */
+.about-image-wrapper:hover {
+  transform: translateY(-8px);
+}
+
+/* 2. Foto di dalamnya sedikit men-zoom (efek modern) */
+.about-image-wrapper:hover .about-real-photo {
+  transform: scale(1.06);
 }
 
 /* Animasi Masuk Foto */
