@@ -134,7 +134,7 @@
 .contact-section .social-icon-btn {
   width: 38px;
   height: 38px;
-  border: 2px solid var(--text-color);
+  border: none;
   border-radius: 50%;
   display: flex;
   justify-content: center;
@@ -142,18 +142,16 @@
   color: var(--text-color);
   font-size: 15px;
   text-decoration: none;
-  box-shadow: 3px 3px 0px var(--text-color);
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease;
 }
 
 .contact-section .social-icon-btn:hover {
-  transform: translateY(-2px) rotate(5deg) translate(-1px, -1px);
-  box-shadow: 5px 5px 0px var(--text-color);
+  transform: translateY(-2px) rotate(5deg);
 }
 
 .contact-section .social-icon-btn:active {
-  transform: translateY(0) translate(0, 0);
-  box-shadow: 1px 1px 0px var(--text-color);
+  transform: scale(0.95);
 }
 
 .contact-section .contact-form-col {

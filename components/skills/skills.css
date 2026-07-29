@@ -14,7 +14,7 @@
 
 /* Each card */
 .skills-card {
-  background: var(--color-light-bg);
+  background: #f9f9f9;
   border: none;
   border-radius: 20px;
   box-shadow: none;
@@ -42,12 +42,12 @@
 
 /* Experience card accent */
 .experience-card .skills-card-title {
-  color: var(--color-dark-blue);
+  color: #1e40af;
 }
 
 /* Abilities card accent */
 .abilities-card .skills-card-title {
-  color: var(--color-dark-blue);
+  color: #1e40af;
 }
 
 /* Deco blobs in background */
@@ -88,14 +88,14 @@
   font-family: 'Poppins', sans-serif;
   font-weight: 800;
   font-size: 17px;
-  color: var(--color-blue);
+  color: #2563eb;
   margin-bottom: 8px;
 }
 
 .exp-item {
   font-size: 16px;
   line-height: 1.6;
-  color: var(--color-charcoal);
+  color: #333;
   font-weight: 600;
 }
 

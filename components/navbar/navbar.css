@@ -48,46 +48,44 @@
   font-size: 0.8rem;
   letter-spacing: 1px;
   text-transform: uppercase;
-  padding: 4px 12px;
-  border: 2px solid transparent;
+  padding: 6px 14px;
+  border: none;
   border-radius: var(--radius-sm);
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
 }
 
 .navbar-flat .nav-link:hover {
-  border: 2px solid var(--text-color);
-  box-shadow: 3px 3px 0px var(--text-color);
-  transform: translateY(-2px) translate(-1px, -1px);
-  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+  border-radius: 30px;
 }
 
 .navbar-flat .nav-link:active {
   transform: translateY(0);
-  box-shadow: 1px 1px 0px var(--text-color);
+  box-shadow: none;
 }
 
 /* Contact Me button — pill style */
 .navbar-flat .nav-link.btn-nav-contact {
   background-color: var(--text-color);
   color: #ffffff;
-  border: 2px solid var(--text-color);
-  box-shadow: 3px 3px 0px var(--color-purple);
-  padding: 5px 14px;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  padding: 7px 16px;
   border-radius: 999px;
 }
 
 .navbar-flat .nav-link.btn-nav-contact:hover {
   background-color: var(--color-green);
   color: #ffffff;
-  transform: translateY(-2px) translate(-1px, -1px);
-  box-shadow: 5px 5px 0px var(--text-color);
-  border-radius: 999px;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(5, 2, 3, 0.35);
 }
 
 .navbar-flat .nav-link.btn-nav-contact:active {
   transform: translateY(0);
-  box-shadow: 1px 1px 0px var(--text-color);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 .navbar-flat .menu-toggle {

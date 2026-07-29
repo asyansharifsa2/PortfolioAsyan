@@ -20,29 +20,6 @@
   --color-green: #10b981;
   --color-gray: #f3f4f6;
   --color-dark-gray: #e5e7eb;
-  --color-purple: #a259ff;
-  --color-whatsapp: #25d366;
-  --color-submit: #4ade80;
-  --color-grid-line: #e2e2e2;
-  --color-light-bg: #f9f9f9;
-  --color-dark-blue: #1e40af;
-  --color-charcoal: #333333;
-  --color-polaroid-dark: #222222;
-  --color-caption: #2c2c2c;
-  --color-pink-soft: #f472b6;
-  --color-green-soft: #4ade80;
-  --color-purple-soft: #c084fc;
-  --color-grey-soft: #f0f0f0;
-
-  /* Brand colors */
-  --color-brand-ae: #9999ff;
-  --color-brand-ai: #ff9a00;
-  --color-brand-ps: #31a8ff;
-  --color-brand-cc: #000000;
-  --color-brand-figma: #f24e1e;
-  --color-brand-davinci: #ff6b35;
-  --color-brand-canva: #00c4cc;
-  --color-brand-vscode: #0078d4;
   
   /* Dimensi & Shadow — DIKURANGI agar tidak terlalu tebal */
   --border-width: 2px;
@@ -113,8 +90,8 @@ button, input, textarea, select, label, .btn-flat, .flat-label {
   width: 12px;
   height: 12px;
 
-  background-color: var(--text-color);
-  border: 5px solid var(--text-color);
+  background-color: #000000;
+  border: 5px solid #000000;
   border-radius: 50%;
 
   pointer-events: none;
@@ -155,13 +132,13 @@ button, input, textarea, select, label, .btn-flat, .flat-label {
   letter-spacing: 1px;
   text-transform: lowercase;
 
-  color: var(--text-color);
+  color: black;
 
   white-space: nowrap;
 
   padding: 6px 10px;
 
-  background: var(--bg-color);
+  background: #ffffff;
 
   border-radius: 99px;
 
@@ -195,7 +172,7 @@ button, input, textarea, select, label, .btn-flat, .flat-label {
   height: 26px;
 
   background-color: var(--bg-color);
-  border-color: var(--text-color);
+  border-color: #000000;
 }
 
 /* Show hint text */
