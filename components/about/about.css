@@ -1,5 +1,77 @@
-/* ── Left: Photo Column (Flat & Rounded Redesign) ── */
-/* ── Left: Photo Column (Flat & Rounded Redesign) ── */
+/* === About Section === */
+.about-grid {
+  display: grid;
+  /* Kembalikan ke 280px karena shadow dan margin sudah dihapus */
+  grid-template-columns: 280px 1fr; 
+  gap: 48px;
+  align-items: flex-start;
+}
+
+/* ── Left: Photo Column (Clean & Flat) ── */
+.about-photo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Memastikan foto mepet kiri sejajar di desktop */
+  position: relative;
+  animation: flatEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+/* Wrapper Foto - Polos Tanpa Shadow */
+.about-image-wrapper {
+  position: relative;
+  width: 270px;
+  aspect-ratio: 4 / 5;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0; /* Garis tepi tipis agar rapi */
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Foto Asli */
+.about-real-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Animasi Masuk */
+@keyframes flatEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 
+  CATATAN: Semua efek hover (terangkat, shadow bertambah, warna menyala) 
+  telah DIHAPUS sepenuhnya sesuai permintaanmu. 
+*/
+
+/* ==========================================
+   RESPONSIVE (HP / Layar Kecil)
+   ========================================== */
+@media (max-width: 900px) {
+  .about-grid {
+    grid-template-columns: 1fr; /* Berubah jadi 1 kolom (atas-bawah) */
+    gap: 32px;
+  }
+
+  .about-photo-col {
+    align-items: center; /* Memaksa foto berada tepat di TENGAH saat di HP */
+  }
+
+  .about-bio-col {
+    padding-top: 0;
+  }
+}
+
 .about-photo-col {
   display: flex;
   flex-direction: column;
