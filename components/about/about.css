@@ -1,7 +1,6 @@
 /* === About Section === */
 .about-grid {
   display: grid;
-  /* Kembalikan ke 280px karena shadow dan margin sudah dihapus */
   grid-template-columns: 280px 1fr; 
   gap: 48px;
   align-items: flex-start;
@@ -17,74 +16,7 @@
   opacity: 0;
 }
 
-/* Wrapper Foto - Polos Tanpa Shadow */
-.about-image-wrapper {
-  position: relative;
-  width: 270px;
-  aspect-ratio: 4 / 5;
-  border-radius: 24px;
-  background: #ffffff;
-  border: 2px solid #e2e8f0; /* Garis tepi tipis agar rapi */
-  overflow: hidden;
-  z-index: 1;
-}
-
-/* Foto Asli */
-.about-real-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-}
-
-/* Animasi Masuk */
-@keyframes flatEntrance {
-  0% {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 
-  CATATAN: Semua efek hover (terangkat, shadow bertambah, warna menyala) 
-  telah DIHAPUS sepenuhnya sesuai permintaanmu. 
-*/
-
-/* ==========================================
-   RESPONSIVE (HP / Layar Kecil)
-   ========================================== */
-@media (max-width: 900px) {
-  .about-grid {
-    grid-template-columns: 1fr; /* Berubah jadi 1 kolom (atas-bawah) */
-    gap: 32px;
-  }
-
-  .about-photo-col {
-    align-items: center; /* Memaksa foto berada tepat di TENGAH saat di HP */
-  }
-
-  .about-bio-col {
-    padding-top: 0;
-  }
-}
-
-.about-photo-col {
-  display: flex;
-  flex-direction: column;
-  
-  /* UBAH BAGIAN INI: dari center menjadi flex-start */
-  align-items: flex-start; 
-  
-  position: relative;
-  animation: flatEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0;
-}
-
-/* Wrapper Foto Flat & Rounded (Fix Terpotong & Tanpa Before) */
+/* Wrapper Foto - Polos Tanpa Shadow & Hover */
 .about-image-wrapper {
   position: relative;
   width: 270px;
@@ -94,7 +26,7 @@
   border: 2px solid #e2e8f0;
   overflow: hidden;
   z-index: 1;
-  
+}
 
 /* Foto Asli */
 .about-real-photo {
@@ -102,26 +34,9 @@
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  transition: transform 0.5s ease;
 }
 
-/* ==========================================
-   EFEK HOVER & ANIMASI
-   ========================================== */
-
-/* Saat foto di-hover: Terangkat sedikit, garis tepi menyala, dan shadow menyesuaikan */
-.about-photo-col:hover .about-image-wrapper {
-  transform: translate(-4px, -4px); /* Terangkat ke atas dan kiri */
-  border-color: #bfdbfe;
-  box-shadow: 18px 18px 0px #dbeafe; /* Shadow warna lebih gelap dan lebih jauh */
-}
-
-/* Zoom halus pada foto di dalam frame */
-.about-photo-col:hover .about-real-photo {
-  transform: scale(1.05);
-}
-
-/* Animasi Masuk Flat */
+/* Animasi Masuk Foto */
 @keyframes flatEntrance {
   0% {
     opacity: 0;
@@ -132,6 +47,7 @@
     transform: translateY(0);
   }
 }
+
 /* ── Right: Bio Column ── */
 .about-bio-col {
   display: flex;
@@ -250,15 +166,17 @@
 .canva-icon { background: #00C4CC; }
 .vscode-icon { background: #0078D4; }
 
-/* Responsive */
+/* ==========================================
+   RESPONSIVE (HP / Layar Kecil)
+   ========================================== */
 @media (max-width: 900px) {
   .about-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr; /* Berubah jadi 1 kolom (atas-bawah) */
     gap: 32px;
   }
 
   .about-photo-col {
-    align-items: center;
+    align-items: center; /* Memaksa foto berada tepat di TENGAH saat di HP */
   }
 
   .about-bio-col {
