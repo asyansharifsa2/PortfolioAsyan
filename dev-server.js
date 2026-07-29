@@ -21,8 +21,7 @@ const server = http.createServer((req, res) => {
   console.log(`${req.method} ${req.url}`);
 
   // Resolve file path
-  const parsedUrl = new URL(req.url, 'http://localhost');
-  let filePath = '.' + parsedUrl.pathname;
+  let filePath = '.' + req.url;
   if (filePath === './') {
     filePath = './index.html';
   }

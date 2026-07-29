@@ -27,9 +27,9 @@
   z-index: -1;
   background-color: var(--bg-color);
   background-image: 
-    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+    linear-gradient(to right, #e2e2e2 1px, transparent 1px),
+    linear-gradient(to right, #e2e2e2 1px, transparent 1px),
+    linear-gradient(to bottom, #e2e2e2 1px, transparent 1px);
   background-size: 40px 40px;
   opacity: 1; 
   transition: transform 0.4s ease, opacity 0.8s ease-out;

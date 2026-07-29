@@ -25,7 +25,7 @@
   font-size: 1rem;
   border: none;
   border-radius: 12px;
-  background-color: var(--color-gray);
+  background-color: #f3f4f6;
   color: var(--color-text);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
   transition: all var(--transition-speed) var(--transition-ease);
@@ -34,7 +34,7 @@
 
 .flat-input:focus {
   outline: none;
-  background-color: var(--bg-color);
+  background-color: #fff;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 2px rgba(124, 58, 237, 0.25);
 }
 
@@ -72,13 +72,13 @@
 }
 
 .contact-btn--submit {
-  background-color: var(--color-submit);
+  background-color: #4ade80;
   color: var(--text-color);
 }
 
 .contact-btn--whatsapp {
-  background-color: var(--color-whatsapp);
-  color: var(--bg-color);
+  background-color: #25d366;
+  color: #fff;
 }
 
 .contact-btn:hover {
@@ -97,7 +97,7 @@
   margin-top: 10px;
   padding: 10px;
   border-radius: 12px;
-  background: var(--color-gray);
+  background: #f3f4f6;
 }
 
 @media (max-width: 480px) {

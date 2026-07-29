@@ -13,9 +13,9 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.stat-card.pink-bg { background-color: var(--color-pink-soft); }
-.stat-card.green-bg { background-color: var(--color-green-soft); }
-.stat-card.purple-bg { background-color: var(--color-purple-soft); }
+.stat-card.pink-bg { background-color: #f472b6; }
+.stat-card.green-bg { background-color: #4ade80; }
+.stat-card.purple-bg { background-color: #c084fc; }
 
 .stat-number {
   display: block;

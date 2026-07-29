@@ -26,9 +26,9 @@
 
 .yellow-bg { background-color: var(--color-accent); }
 .blue-bg { background-color: var(--color-secondary); color: white; }
-.pink-bg { background-color: var(--color-pink-soft); }
-.green-bg { background-color: var(--color-green-soft); }
-.purple-bg { background-color: var(--color-purple-soft); }
+.pink-bg { background-color: #f472b6; }
+.green-bg { background-color: #4ade80; }
+.purple-bg { background-color: #c084fc; }
 
 .skill-list {
   padding: 1.5rem;
@@ -48,7 +48,7 @@
   height: 16px;
   border: none;
   border-radius: var(--border-radius-sm);
-  background-color: var(--color-grey-soft);
+  background-color: #f0f0f0;
   overflow: hidden;
 }
 

@@ -21,47 +21,6 @@ export async function mountNavbar(container) {
   _setupMobileToggle(container);
   _setupSmoothScroll(container);
   _setupGSAP(container);
-
-  const navbar = container.querySelector('#navbar');
-  if (navbar) {
-    _setupTopStretch(navbar);
-  }
-}
-
-function _setupTopStretch(navbar) {
-  if (!navbar || typeof gsap === 'undefined') return;
-
-  let lastScrollY = window.scrollY;
-  let isStretched = false;
-
-  window.addEventListener('scroll', () => {
-    const currentScrollY = window.scrollY;
-
-    if (currentScrollY > 0 && lastScrollY === 0 && !isStretched) {
-      isStretched = true;
-      gsap.to(navbar, {
-        scaleY: 1.15,
-        scaleX: 1.03,
-        transformOrigin: "top center",
-        duration: 0.25,
-        ease: "power2.out",
-        onComplete: () => {
-          gsap.to(navbar, {
-            scaleY: 1,
-            scaleX: 1,
-            duration: 0.8,
-            ease: "elastic.out(1.1, 0.45)",
-            onComplete: () => {
-              isStretched = false;
-            }
-          });
-        }
-      });
-    } else if (currentScrollY === 0) {
-      isStretched = false;
-    }
-    lastScrollY = currentScrollY;
-  }, { passive: true });
 }
 
 function _setupMobileToggle(container) {
