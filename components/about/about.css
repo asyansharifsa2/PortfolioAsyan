@@ -9,22 +9,7 @@
   opacity: 0;
 }
 
-/* Blok warna solid di belakang foto (pengganti bayangan) */
-.about-photo-col::before {
-  content: '';
-  position: absolute;
-  top: 12px; /* Jarak ke bawah */
-  left: 12px; /* Jarak ke kanan */
-  width: 270px;
-  height: 337px; /* Menyesuaikan aspect ratio 4/5 */
-  background: #eff6ff; /* Biru muda solid */
-  border-radius: 24px;
-  z-index: 0;
-  transition: all 0.3s ease;
-}
-
-/* Wrapper Foto Flat & Rounded */
-/* Wrapper Foto Flat & Rounded (Fix Terpotong) */
+/* Wrapper Foto Flat & Rounded (Fix Terpotong & Tanpa Before) */
 .about-image-wrapper {
   position: relative;
   width: 270px;
@@ -34,9 +19,11 @@
   border: 2px solid #e2e8f0;
   overflow: hidden;
   z-index: 1;
+  
+  /* Kotak biru murni dari shadow, jadi tidak akan lepas lagi */
   box-shadow: 14px 14px 0px #eff6ff; 
   
-  /* TAMBAHAN BARU: Memberi ruang agar shadow tidak kepotong */
+  /* Memberi ruang agar shadow tidak kepotong layar */
   margin-right: 18px; 
   margin-bottom: 18px;
   
@@ -56,16 +43,11 @@
    EFEK HOVER & ANIMASI
    ========================================== */
 
-/* Saat foto di-hover: Terangkat sedikit dan garis tepi menyala */
+/* Saat foto di-hover: Terangkat sedikit, garis tepi menyala, dan shadow menyesuaikan */
 .about-photo-col:hover .about-image-wrapper {
   transform: translate(-4px, -4px); /* Terangkat ke atas dan kiri */
   border-color: #bfdbfe;
-}
-
-/* Saat di-hover: Blok warna belakang ikut membesar sedikit / geser */
-.about-photo-col:hover::before {
-  transform: translate(4px, 4px); /* Bergeser ke arah berlawanan */
-  background: #dbeafe; /* Warna biru sedikit lebih gelap */
+  box-shadow: 18px 18px 0px #dbeafe; /* Shadow warna lebih gelap dan lebih jauh */
 }
 
 /* Zoom halus pada foto di dalam frame */
@@ -84,7 +66,6 @@
     transform: translateY(0);
   }
 }
-
 /* ── Right: Bio Column ── */
 .about-bio-col {
   display: flex;
