@@ -23,15 +23,6 @@
   overflow: hidden;
   z-index: 1;
   
-  /* Kotak biru murni dari shadow, jadi tidak akan lepas lagi */
-  box-shadow: 14px 14px 0px #eff6ff; 
-  
-  /* Memberi ruang agar shadow tidak kepotong layar */
-  margin-right: 18px; 
-  margin-bottom: 18px;
-  
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
 
 /* Foto Asli */
 .about-real-photo {
