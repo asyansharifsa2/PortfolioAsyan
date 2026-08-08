@@ -1,8 +1,8 @@
 import { loadComponent } from '../../js/shared/utils.js';
 
-// ────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 // PROJECT DATA - Paths relative to website root
-// ────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 
 // --- KODE PROYEK ---
 const CODE_BASE = "./assets/projects/Code Project";
@@ -54,7 +54,7 @@ const PHOTO_FILES = PHOTO_NAMES.map((name, index) => ({
   title: `Photo ${index + 1}`
 }));
 
-// ────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 
 export async function mountProjects(container) {
   if (!container) return;
@@ -71,7 +71,7 @@ export async function mountProjects(container) {
   // 3. Video auto-play setup
   _setupVideoAutoPlay(container);
 
-  // 4. Click handlers untuk buka window galeri (diubah jadi inline gallery)
+  // 4. Click handlers untuk buka window galeri
   _setupCategoryClicks(container);
 
   // 5. Slideshow otomatis untuk preview
@@ -100,7 +100,6 @@ function _setupVideoAutoPlay(container) {
 // ────────────────────────────────────────────────────────────────
 // Slideshow Preview otomatis - SEMUA TIMING KONSISTEN
 // ────────────────────────────────────────────────────────────────
-// (kept unchanged)
 function _setupSlideshows(container) {
   const WIPE_DURATION = 500; // ms for smooth wipe
   const INTERVAL_DURATION = 2500;
@@ -215,148 +214,31 @@ function _setupSlideshows(container) {
 
   // Code
   const codeImg = container.querySelector('#proj-cat-code .proj-code-preview');
-  const codeOverlay = container.querySelector('#proj-cat-code .proj-cat-wipe-overlay');
+  const codeOverlay = container.querySelector('#proj-cat-code .proj-code-wipe-overlay');
   if (codeImg && codeOverlay && CODE_PREVIEW_FILES.length > 1) startWipeCycle(codeImg, codeOverlay, CODE_PREVIEW_FILES, false);
 }
 
 // ────────────────────────────────────────────────────────────────
-// Click handlers (INLINE GALLERY) — menggantikan redirect ke halaman lain
+// Click handlers
 // ────────────────────────────────────────────────────────────────
 function _setupCategoryClicks(container) {
   const cards = container.querySelectorAll('.proj-cat-card');
-  const grid = container.querySelector('.proj-categories-grid');
-  if (!grid) return;
-
-  // Ensure inline gallery placeholder exists (will be created on demand)
-  let galleryRoot = container.querySelector('.proj-inline-gallery');
-  if (!galleryRoot) {
-    galleryRoot = document.createElement('div');
-    galleryRoot.className = 'proj-inline-gallery';
-    // Insert after the categories grid
-    grid.parentNode.insertBefore(galleryRoot, grid.nextSibling);
-  }
-
-  let openCategory = null;
 
   cards.forEach(card => {
-    card.addEventListener('click', async () => {
+    card.addEventListener('click', () => {
       const cat = card.getAttribute('data-category');
-      // Toggle: if same category clicked when open -> close
-      if (openCategory === cat) {
-        _closeInlineGallery(grid, galleryRoot, cards);
-        openCategory = null;
-        return;
-      }
-
-      // Otherwise open new category
-      openCategory = cat;
-
-      // 1) Shrink and align cards in one row with smooth animation
-      grid.classList.add('proj-collapsed');
-      cards.forEach(c => c.classList.add('proj-small'));
-
-      // 2) Prepare files list based on category
-      let files = [];
-      let type = 'image';
-      let title = '';
       switch (cat) {
-        case 'graphic': files = GRAPHIC_FILES; title = 'Graphic Design'; break;
-        case 'video': files = VIDEO_FILES; type = 'video'; title = 'Video & Motion Graphic'; break;
-        case 'photo': files = PHOTO_FILES; title = 'Photography'; break;
-        case 'code': files = CODE_PREVIEW_FILES; title = 'Code Project'; break;
+        case 'graphic': window.location.href = 'Graphic-Design-Galery.html'; break;
+        case 'video': window.location.href = 'Video-&-Motion-Graphic-Galery.html'; break; 
+        case 'photo': window.location.href = 'Photography-Galery.html'; break;
+        case 'code': window.location.href = 'Web-Project.html'; break;
       }
-
-      // 3) Populate gallery (lightweight, lazy images)
-      _populateInlineGallery(galleryRoot, files, type, title);
-
-      // 4) Smooth reveal of gallery
-      requestAnimationFrame(() => {
-        galleryRoot.classList.add('visible');
-      });
-
-      // Scroll into view smoothly if needed (but not forced)
-      setTimeout(() => {
-        galleryRoot.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 300);
     });
   });
 }
 
-function _populateInlineGallery(root, files, type = 'image', title = '') {
-  // Clear existing
-  root.innerHTML = '';
-
-  // Optional header
-  if (title) {
-    const h = document.createElement('div');
-    h.className = 'proj-inline-header';
-    h.textContent = title;
-    root.appendChild(h);
-  }
-
-  const grid = document.createElement('div');
-  grid.className = 'proj-inline-grid';
-
-  // Create items
-  files.forEach((f, idx) => {
-    const item = document.createElement('div');
-    item.className = 'proj-inline-item';
-    item.setAttribute('data-title', f.title || `Item ${idx+1}`);
-
-    if (type === 'video' && (f.src || '').match(/\.mp4|\.webm|\.ogg/i)) {
-      const v = document.createElement('video');
-      v.src = f.src || f;
-      v.muted = true;
-      v.loop = true;
-      v.playsInline = true;
-      v.preload = 'metadata';
-      v.className = 'proj-inline-media';
-      v.style.width = '100%';
-      v.style.height = '100%';
-      v.style.objectFit = 'cover';
-      v.addEventListener('mouseenter', () => v.play().catch(()=>{}));
-      v.addEventListener('mouseleave', () => v.pause());
-      item.appendChild(v);
-    } else {
-      const img = document.createElement('img');
-      img.className = 'proj-inline-media';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.alt = f.title || '';
-      img.src = f.src || f;
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.objectFit = 'cover';
-      item.appendChild(img);
-    }
-
-    grid.appendChild(item);
-
-    // Simple entrance animation for items (staggered)
-    item.style.opacity = '0';
-    item.style.transform = 'translateY(10px)';
-    setTimeout(() => {
-      item.style.transition = 'opacity 360ms cubic-bezier(0.16,1,0.3,1), transform 360ms cubic-bezier(0.16,1,0.3,1)';
-      item.style.opacity = '1';
-      item.style.transform = 'translateY(0)';
-    }, 80 * idx + 50);
-  });
-
-  root.appendChild(grid);
-}
-
-function _closeInlineGallery(grid, root, cards) {
-  root.classList.remove('visible');
-  // reverse card styles
-  grid.classList.remove('proj-collapsed');
-  cards.forEach(c => c.classList.remove('proj-small'));
-
-  // remove content after animation
-  setTimeout(() => { root.innerHTML = ''; }, 350);
-}
-
 // ────────────────────────────────────────────────────────────────
-// Buka window galeri (dibiarkan sebagai fallback jika diperlukan)
+// Buka window galeri gambar atau video
 // ────────────────────────────────────────────────────────────────
 function _openGalleryWindow(title, files, type, catId = 'gallery') {
   const data = { title, files, type };
