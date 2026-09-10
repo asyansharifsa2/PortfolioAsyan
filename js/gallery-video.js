@@ -11,10 +11,11 @@ const projectFiles = [
   "(6) Reels Coming soon Artwars Festival 2025.mp4",
   "(7) Trailer Artwars Festival 2025.mp4",
   "(8) Twibbon Mpls 2025.mp4",
+  "(9) Google Search Bar.mp4",
   {
     isYouTube: true,
     id: "r7RIEAfTHK4",
-    title: "(8) Podcast" 
+    title: "(10) Podcast" 
   },
 ];
 
