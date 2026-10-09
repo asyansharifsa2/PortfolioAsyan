@@ -42,7 +42,7 @@ const projectFiles = [
   {
     title: 'Trailer Artwars Festival 2025',
     file: '(7) Trailer Artwars Festival 2025.mp4',
-    category: 'Brand Content & Segments',
+    category: 'Long-Form Edits',
     type: 'local'
   },
   {
@@ -103,6 +103,12 @@ const projectFiles = [
     title: 'Treasure AMV',
     file: '(4) Treasure AMV.mp4',
     category: 'Reels & Short-Form',
+    type: 'local'
+  },
+    {
+    title: 'Ventura Id',
+    file: '(16) Ventura Indonesia.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
     type: 'local'
   },
 ];
