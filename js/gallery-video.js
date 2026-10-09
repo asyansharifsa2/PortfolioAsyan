@@ -1,106 +1,203 @@
 const folderPath = 'assets/projects/Video & Motion Graphic/';
+
 const container = document.getElementById('gallery-container');
 const counterElement = document.getElementById('karya-count');
+const filterTabs = document.getElementById('filter-tabs');
+const emptyState = document.getElementById('empty-state');
 
-const projectFiles = [
-  "(1) Intro Vlog.mp4",
-  "(2) Logo Animasi MPLS.mp4",
-  "(3) Psycho AMV.mp4",
-  "(4) Treasure AMV.mp4",
-  "(5) Branding Content.mp4",
-  "(6) Reels Coming soon Artwars Festival 2025.mp4",
-  "(7) Trailer Artwars Festival 2025.mp4",
-  "(8) Twibbon Mpls 2025.mp4",
-  "(9) Ventura Id.mp4",
-  "(10) Kaven Edit.mp4",
-  "(11) Kaven Edit.mp4",
-  "(12) Kaven Edit.mp4",
-  "(13) Kaven Edit.mp4",
-  "(14) Kaven Edit.mp4",
-  "(15) Kaven Edit.mp4",
-  {
-    isYouTube: true,
-    id: "r7RIEAfTHK4",
-    title: "(10) Podcast" 
-  },
+const CATEGORIES = [
+  'All',
+  'Motion Graphics & Animation',
+  'Brand Content & Segments',
+  'Long-Form Edits',
+  'Reels & Short-Form',
+  'AI Edit (AI-Assisted & Generative Workflows)'
 ];
 
-function getOrderNumber(item) {
-  const filename = typeof item === 'string' ? item : item.title;
-  const match = filename.match(/^\((\d+)\)/);
-  return match ? parseInt(match[1]) : 999;
-}
+const projectFiles = [
+  {
+    title: 'Intro Vlog',
+    file: '(1) Intro Vlog.mp4',
+    category: 'Motion Graphics & Animation',
+    type: 'local'
+  },
+  {
+    title: 'Logo Animasi MPLS',
+    file: '(2) Logo Animasi MPLS.mp4',
+    category: 'Motion Graphics & Animation',
+    type: 'local'
+  },
+  {
+    title: 'Psycho AMV',
+    file: '(3) Psycho AMV.mp4',
+    category: 'Long-Form Edits',
+    type: 'local'
+  },
+  {
+    title: 'Treasure AMV',
+    file: '(4) Treasure AMV.mp4',
+    category: 'Long-Form Edits',
+    type: 'local'
+  },
+  {
+    title: 'Branding Content',
+    file: '(5) Branding Content.mp4',
+    category: 'Brand Content & Segments',
+    type: 'local'
+  },
+  {
+    title: 'Reels Coming soon Artwars Festival 2025',
+    file: '(6) Reels Coming soon Artwars Festival 2025.mp4',
+    category: 'Reels & Short-Form',
+    type: 'local'
+  },
+  {
+    title: 'Trailer Artwars Festival 2025',
+    file: '(7) Trailer Artwars Festival 2025.mp4',
+    category: 'Brand Content & Segments',
+    type: 'local'
+  },
+  {
+    title: 'Twibbon Mpls 2025',
+    file: '(8) Twibbon Mpls 2025.mp4',
+    category: 'Brand Content & Segments',
+    type: 'local'
+  },
+  {
+    title: 'Ventura Id',
+    file: '(9) Ventura Id.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    type: 'local'
+  },
+  {
+    title: 'Kaven Edit',
+    file: '(10) Kaven Edit.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    type: 'local'
+  },
+  {
+    title: 'Kaven Edit 2',
+    file: '(11) Kaven Edit.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    type: 'local'
+  },
+  {
+    title: 'Kaven Edit 3',
+    file: '(12) Kaven Edit.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    type: 'local'
+  },
+  {
+    title: 'Kaven Edit 4',
+    file: '(13) Kaven Edit.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    type: 'local'
+  },
+  {
+    title: 'Kaven Edit 5',
+    file: '(14) Kaven Edit.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    type: 'local'
+  },
+  {
+    title: 'Kaven Edit 6',
+    file: '(15) Kaven Edit.mp4',
+    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    type: 'local'
+  },
+  {
+    title: 'Podcast',
+    id: 'r7RIEAfTHK4',
+    category: 'Brand Content & Segments',
+    type: 'youtube'
+  }
+];
 
-function getCleanTitle(item) {
-  const filename = typeof item === 'string' ? item : item.title;
-  return filename.replace(/^\(\d+\)\s*/, "").replace(/\.[^/.]+$/, "");  
+let activeFilter = 'All';
+
+function getOrderNumber(item) {
+  const match = item.title.match(/^\((\d+)\)/);
+  return match ? parseInt(match[1], 10) : 999;
 }
 
 projectFiles.sort((a, b) => getOrderNumber(a) - getOrderNumber(b));
 
-function getVideoMetadata(url) {
-  return new Promise((resolve) => {
-    const video = document.createElement('video');
-    video.onloadedmetadata = () => resolve({ width: video.videoWidth, height: video.videoHeight, duration: video.duration });
-    video.onerror = () => resolve(null);
-    video.src = url;
+function renderFilterTabs() {
+  filterTabs.innerHTML = '';
+  
+  CATEGORIES.forEach((category) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `filter-btn ${category === activeFilter ? 'active' : ''}`;
+    button.textContent = category;
+    button.addEventListener('click', () => {
+      activeFilter = category;
+      renderFilterTabs();
+      renderGallery();
+    });
+    filterTabs.appendChild(button);
   });
 }
 
-async function loadGallery() {
-  let validCount = 0;
-  counterElement.textContent = "MEMUAT...";
+function getFilteredItems() {
+  if (activeFilter === 'All') return projectFiles;
+  return projectFiles.filter(item => item.category === activeFilter);
+}
 
-  for (let i = 0; i < projectFiles.length; i++) {
-    const item = projectFiles[i];
-    const cleanTitle = getCleanTitle(item);
-    
-    validCount++;
-    counterElement.textContent = `${validCount} KARYA`;
-
+function renderGallery() {
+  const filtered = getFilteredItems();
+  
+  container.innerHTML = '';
+  counterElement.textContent = `${filtered.length} KARYA`;
+  
+  if (!filtered.length) {
+    emptyState.classList.add('active');
+    return;
+  }
+  
+  emptyState.classList.remove('active');
+  
+  filtered.forEach((item, index) => {
     const card = document.createElement('div');
     card.className = 'gal-item';
-    card.setAttribute('data-title', cleanTitle);
-
-    if (item.isYouTube) {
-      // YOUTUBE
+    card.setAttribute('data-title', item.title);
+    card.style.animationDelay = `${index * 0.05}s`;
+    
+    if (item.type === 'youtube') {
       const imgElement = document.createElement('img');
       imgElement.src = `https://img.youtube.com/vi/${item.id}/maxresdefault.jpg`;
-      imgElement.alt = cleanTitle;
+      imgElement.alt = item.title;
       
       const playIcon = document.createElement('div');
       playIcon.className = 'play-icon yt-icon';
       
-      card.onclick = () => openYouTube(item.id, cleanTitle);
+      card.onclick = () => openYouTube(item.id, item.title);
       card.appendChild(imgElement);
       card.appendChild(playIcon);
     } else {
-      // VIDEO LOKAL
-      const vidUrl = `${folderPath}${encodeURIComponent(item)}`;
+      const vidUrl = `${folderPath}${encodeURIComponent(item.file)}`;
       const vidElement = document.createElement('video');
       vidElement.src = vidUrl;
       vidElement.muted = true;
       vidElement.loop = true;
       vidElement.playsInline = true;
-      vidElement.preload = "metadata";
+      vidElement.preload = 'metadata';
       
-      // Atur thumbnail agar langsung berada di 40% durasi setelah metadata dimuat
       vidElement.addEventListener('loadedmetadata', () => {
         if (vidElement.duration && !isNaN(vidElement.duration)) {
           vidElement.currentTime = vidElement.duration * 0.4;
         }
       });
       
-      // Event listener untuk memutar saat di-hover, dan kembali ke 40% saat mouse keluar
-      card.onmouseenter = () => vidElement.play().catch(()=>{});
+      card.onmouseenter = () => vidElement.play().catch(() => {});
       card.onmouseleave = () => {
         vidElement.pause();
         if (vidElement.duration && !isNaN(vidElement.duration)) {
-          vidElement.currentTime = vidElement.duration * 0.4; // Reset kembali ke 40%
+          vidElement.currentTime = vidElement.duration * 0.4;
         }
       };
       
-      card.onclick = () => openLocalVideo(vidUrl, cleanTitle);
+      card.onclick = () => openLocalVideo(vidUrl, item.title);
       
       const playIcon = document.createElement('div');
       playIcon.className = 'play-icon';
@@ -110,11 +207,8 @@ async function loadGallery() {
     }
     
     container.appendChild(card);
-  }
+  });
 }
-
-// Panggil fungsi loadGallery
-loadGallery();
 
 function openLocalVideo(src, title) {
   const lb = document.getElementById('lightbox');
@@ -123,7 +217,6 @@ function openLocalVideo(src, title) {
   
   iframe.style.display = 'none';
   
-  // Reset video state saat dibuka di lightbox agar mulai dari awal (0)
   video.pause();
   video.currentTime = 0;
   
@@ -140,9 +233,7 @@ function openLocalVideo(src, title) {
   video.load();
   
   setTimeout(() => {
-    video.play().catch(e => {
-      console.log("Autoplay blocked by browser. User can click play button on controls.");
-    });
+    video.play().catch(() => {});
   }, 100);
 }
 
@@ -151,18 +242,18 @@ function openYouTube(id, title) {
   const video = document.getElementById('lb-video');
   const iframe = document.getElementById('lb-iframe');
   
-  video.style.display = 'none'; 
+  video.style.display = 'none';
   video.pause();
   
   iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1`;
   iframe.style.display = 'block';
-
+  
   document.getElementById('lb-caption').textContent = title;
   lb.classList.add('active');
 }
 
 function closeLightbox(e) {
-  if (e && e.target !== e.currentTarget) return; 
+  if (e && e.target !== e.currentTarget) return;
   
   const lb = document.getElementById('lightbox');
   const video = document.getElementById('lb-video');
@@ -170,17 +261,20 @@ function closeLightbox(e) {
   
   lb.classList.remove('active');
   
-  video.pause(); 
-  video.src = ''; 
-  iframe.src = ''; 
+  video.pause();
+  video.src = '';
+  iframe.src = '';
 }
 
 function goBackToMainContent() {
-  try { 
-    sessionStorage.setItem('skipIntro', 'true'); 
-  } catch(e) {
+  try {
+    sessionStorage.setItem('skipIntro', 'true');
+  } catch (e) {
     console.warn('Session storage error:', e);
   }
   
   window.location.assign('index.html?skipIntro=true#main-content');
 }
+
+renderFilterTabs();
+renderGallery();
