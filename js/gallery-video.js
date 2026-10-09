@@ -28,18 +28,6 @@ const projectFiles = [
     type: 'local'
   },
   {
-    title: 'Psycho AMV',
-    file: '(3) Psycho AMV.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
-    title: 'Treasure AMV',
-    file: '(4) Treasure AMV.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
     title: 'Branding Content',
     file: '(5) Branding Content.mp4',
     category: 'Brand Content & Segments',
@@ -104,7 +92,19 @@ const projectFiles = [
     id: 'r7RIEAfTHK4',
     category: 'Long-Form Edits',
     type: 'youtube'
-  }
+  },
+    {
+    title: 'Psycho AMV',
+    file: '(3) Psycho AMV.mp4',
+    category: 'Reels & Short-Form',
+    type: 'local'
+  },
+  {
+    title: 'Treasure AMV',
+    file: '(4) Treasure AMV.mp4',
+    category: 'Reels & Short-Form',
+    type: 'local'
+  },
 ];
 
 let activeFilter = 'All';
