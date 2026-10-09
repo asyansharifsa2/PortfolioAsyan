@@ -28,11 +28,61 @@
   color: var(--text-muted);
 }
 
+/* ── Google Drive Button Container ── */
+.proj-drive-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+  padding: 0 32px;
+}
+
+.proj-drive-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #fff;
+  border: 2px solid #dadce0;
+  border-radius: 24px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #3c4043;
+  text-decoration: none;
+  cursor: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.proj-drive-btn:hover {
+  background: #f8f9fa;
+  border-color: #bdc1c6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.proj-drive-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.proj-drive-icon {
+  width: 18px;
+  height: 18px;
+  color: #1f2937;
+  flex-shrink: 0;
+}
+
+.proj-drive-btn span {
+  letter-spacing: 0.3px;
+}
+
 /* 2×2 grid */
 .proj-categories-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 24px;
+  padding: 0 32px;
 }
 
 /* ── Category Card ── */
@@ -323,4 +373,20 @@
   .proj-categories-grid {
     grid-template-columns: 1fr;
   }
+
+  .proj-drive-container {
+    padding: 0 16px;
+    margin-bottom: 32px;
+  }
+
+  .proj-drive-btn {
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+
+  .proj-drive-icon {
+    width: 16px;
+    height: 16px;
+  }
 }
+
