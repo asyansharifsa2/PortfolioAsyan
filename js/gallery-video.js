@@ -94,12 +94,6 @@ const projectFiles = [
     type: 'local'
   },
   {
-    title: 'Kaven Edit 5',
-    file: '(14) Kaven Edit.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
     title: 'Kaven Edit 6',
     file: '(15) Kaven Edit.mp4',
     category: 'Reels & Short-Form',
