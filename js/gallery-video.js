@@ -102,7 +102,7 @@ const projectFiles = [
   {
     title: 'Podcast',
     id: 'r7RIEAfTHK4',
-    category: 'Brand Content & Segments',
+    category: 'Long-Form Edits',
     type: 'youtube'
   }
 ];
