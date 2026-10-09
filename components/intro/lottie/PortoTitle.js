@@ -7,6 +7,8 @@
 //   • Click trigger + transisi ke main content
 //   • FIX: Hitbox hanya bisa diklik saat frame minimal hover sudah tercapai
 //   • FIX: Cursor tidak stuck setelah transition ke main content
+
+
 // ============================================================
 
 import { state  } from '../../../js/shared/state.js';
@@ -41,7 +43,7 @@ export function createPortoTitleModule({ container, hitbox, hint, circle, introS
   // Mode yang DIIZINKAN untuk diklik:
   const CLICKABLE_MODES = new Set(['hoverIn', 'hoverLoop', 'hoverOut']);
 
-  const INTERACTIVE_SEL = "a, button, input, textarea, select, [role='button'], .btn-flat, .social-icon-btn, .proj-cat-card, .gal-item, .menu-toggle, .sw-icon, .sw-icon-wrapper, .contact-btn, .nav[...]
+  const INTERACTIVE_SEL = "a, button, input, textarea, select, [role='button'], .btn-flat, .social-icon-btn, .proj-cat-card, .gal-item, .menu-toggle, .sw-icon, .sw-icon-wrapper, .contact-btn, .nav-link";
 
   // ─────────────────────────────────────────────────────────────
   // Cursor helpers
@@ -150,6 +152,9 @@ export function createPortoTitleModule({ container, hitbox, hint, circle, introS
 
       if (state.clicked) return;
 
+
+
+
       const rect   = hitbox.getBoundingClientRect();
       const inside = (
         e.clientX >= rect.left && e.clientX <= rect.right &&
@@ -226,6 +231,7 @@ export function createPortoTitleModule({ container, hitbox, hint, circle, introS
 
     hitbox.addEventListener('click', () => {
       // ✅ FIX: Tolak klik jika animasi belum sampai state hover minimum
+
       if (!CLICKABLE_MODES.has(state.mode)) return;
       if (state.clicked) return;
 
