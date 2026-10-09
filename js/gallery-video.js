@@ -30,13 +30,13 @@ const projectFiles = [
   {
     title: 'Psycho AMV',
     file: '(3) Psycho AMV.mp4',
-    category: 'Long-Form Edits',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
     title: 'Treasure AMV',
     file: '(4) Treasure AMV.mp4',
-    category: 'Long-Form Edits',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
@@ -48,7 +48,7 @@ const projectFiles = [
   {
     title: 'Reels Coming soon Artwars Festival 2025',
     file: '(6) Reels Coming soon Artwars Festival 2025.mp4',
-    category: 'Reels & Short-Form',
+    category: 'Motion Graphics & Animation',
     type: 'local'
   },
   {
@@ -60,49 +60,49 @@ const projectFiles = [
   {
     title: 'Twibbon Mpls 2025',
     file: '(8) Twibbon Mpls 2025.mp4',
-    category: 'Brand Content & Segments',
+    category: 'Motion Graphics & Animation',
     type: 'local'
   },
   {
     title: 'Ventura Id',
     file: '(9) Ventura Id.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    category: 'Brand Content & Segments',
     type: 'local'
   },
   {
     title: 'Kaven Edit',
     file: '(10) Kaven Edit.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
     title: 'Kaven Edit 2',
     file: '(11) Kaven Edit.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
     title: 'Kaven Edit 3',
     file: '(12) Kaven Edit.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
     title: 'Kaven Edit 4',
     file: '(13) Kaven Edit.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
     title: 'Kaven Edit 5',
     file: '(14) Kaven Edit.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
     title: 'Kaven Edit 6',
     file: '(15) Kaven Edit.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
+    category: 'Reels & Short-Form',
     type: 'local'
   },
   {
