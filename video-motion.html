@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video & Motion Graphic — Gallery</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-color);
+      color: #000;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-bottom);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .toolbar-title {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      flex: 1;
+    }
+    
+    .toolbar-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+    
+    .toolbar-close {
+      background: var(--tombol-color);
+      color: var(--bg-color);
+      border-radius: 30px;
+      padding: 8px 20px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: none;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      border: none;
+      outline: none;
+    }
+    
+    .toolbar-close:hover {
+      background: var(--warning-color);
+      color: var(--bg-color);
+      transform: translateY(-2px);
+      box-shadow: none;
+    }
+    
+    .filter-section {
+      position: sticky;
+      top: 60px;
+      z-index: 99;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-bottom);
+      padding: 16px 32px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .filter-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      min-width: max-content;
+    }
+    
+    .filter-btn {
+      padding: 6px 14px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      cursor: none;
+      transition: all 0.2s ease;
+      color: #475569;
+    }
+    
+    .filter-btn:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+    
+    .filter-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    
+    .gal-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 32px;
+      min-height: 280px;
+    }
+    
+    .gal-item {
+      height: 260px;
+      border-radius: 16px;
+      border: none;
+      overflow: hidden;
+      cursor: none;
+      background: #f9f9f9;
+      position: relative;
+      flex-grow: 1;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+      transition: all 0.4s ease;
+    }
+    
+    .gal-item.hidden {
+      display: none;
+    }
+    
+    .gal-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .gal-item video,
+    .gal-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    
+    .gal-item:hover video,
+    .gal-item:hover img {
+      transform: scale(1.03);
+    }
+    
+    .gal-item::after {
+      content: attr(data-title);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      padding: 24px 20px;
+      background: linear-gradient(
+        to top,
+        rgba(37, 99, 235, 0.6) 0%,
+        rgba(37, 99, 235, 0.15) 50%,
+        transparent 100%
+      );
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    
+    .gal-item:hover::after {
+      opacity: 1;
+    }
+    
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    
+    .play-icon::before {
+      content: '▶';
+      color: #fff;
+      font-size: 18px;
+      margin-left: 4px;
+    }
+    
+    .play-icon.yt-icon {
+      background: rgba(255, 0, 0, 0.8);
+      backdrop-filter: none;
+    }
+    
+    .gal-item:hover .play-icon {
+      opacity: 0;
+    }
+    
+    .empty-state {
+      display: none;
+      width: 100%;
+      text-align: center;
+      padding: 80px 32px;
+      color: var(--text-muted);
+    }
+    
+    .empty-state.active {
+      display: block;
+    }
+    
+    .empty-state h3 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111;
+    }
+    
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+    
+    .lightbox.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .lb-close {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: none;
+      border-radius: 30px;
+      padding: 10px 24px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: none;
+      transition: 0.3s;
+    }
+    
+    .lb-close:hover {
+      background: #fff;
+      color: #000;
+    }
+    
+    .lb-video {
+      max-width: 90vw;
+      max-height: 80vh;
+      border-radius: 12px;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+      outline: none;
+    }
+    
+    .lb-iframe {
+      width: 90vw;
+      height: 80vh;
+      max-width: 1200px;
+      border-radius: 12px;
+      border: none;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+    }
+    
+    .lb-caption {
+      margin-top: 20px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @media (max-width: 768px) {
+      .toolbar {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+      
+      .toolbar-title {
+        font-size: 16px;
+      }
+      
+      .filter-section {
+        padding: 12px 16px;
+        top: 50px;
+      }
+      
+      .filter-btn {
+        font-size: 11px;
+        padding: 8px 14px;
+      }
+      
+      .gal-grid {
+        padding: 16px;
+        gap: 12px;
+      }
+      
+      .gal-item {
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="toolbar-title">Video & Motion Graphic</span>
+    <span class="toolbar-count" id="karya-count">0 KARYA</span>
+    <button class="toolbar-close" onclick="goBackToMainContent()">✕ Kembali</button>
+  </div>
+  
+  <div class="filter-section">
+    <div class="filter-tabs" id="filter-tabs"></div>
+  </div>
+  
+  <div class="gal-grid" id="gallery-container"></div>
+  
+  <div class="empty-state" id="empty-state">
+    <h3>Tidak ada video di kategori ini</h3>
+    <p>Coba pilih kategori lain</p>
+  </div>
+  
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lb-close" onclick="closeLightbox()">✕ Tutup</button>
+    <video class="lb-video" id="lb-video" controls playsinline webkit-playsinline style="display:none"></video>
+    <iframe class="lb-iframe" id="lb-iframe" allow="autoplay; fullscreen" style="display:none"></iframe>
+    <p class="lb-caption" id="lb-caption"></p>
+  </div>
+  
+  <script src="./js/gallery-cursor.js"></script>
+  <script type="module" src="./js/gallery-video.js"></script>
+</body>
+</html>
