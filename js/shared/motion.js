@@ -1,89 +1,135 @@
 // js/shared/motion.js
-// Smooth 60fps GSAP ScrollTrigger reveals (zero scroll-hijack lag, GPU-composited).
+// High-craft 60fps GSAP animations: Hero stagger, ScrollTrigger reveals, 3D micro-tilt, & noodle draw.
 
 export function initScrollChoreography() {
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Lightweight GPU Scroll Progress Bar & Navbar State
   _setupScrollProgressAndNavbar();
 
-  // 2. Desktop Pointer Micro-Interactions
   if (!prefersReduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     _setupCursorHoverStates();
     _setupMagneticButtons();
+    _setupCardMicroTilt();
   }
 
   if (prefersReduced) return;
 
-  // 3. Deliberate, Smooth ScrollTrigger Reveals (no Lenis wheel-hijacking)
-  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger);
+  if (typeof gsap !== 'undefined') {
+    // 1. Hero Above-the-Fold Stagger Entrance
+    _setupHeroEntrance();
 
-    // Section headers: soft progressive blur + slow ease
-    const headers = gsap.utils.toArray(
-      '.exp-section-header, .srv-section-header, .pp-section-header, .proj-section-header, .contact-container-card'
-    );
-    headers.forEach(el => {
-      gsap.fromTo(
-        el,
-        { y: 24, opacity: 0, filter: 'blur(6px)' },
-        {
-          y: 0,
-          opacity: 1,
-          filter: 'blur(0px)',
-          duration: 1.05,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity,filter',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 86%',
-            once: true
-          }
-        }
+    if (typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // 2. Section Headers: soft blur-to-sharp ease-out
+      const headers = gsap.utils.toArray(
+        '.exp-section-header, .srv-section-header, .pp-section-header, .proj-section-header, .contact-container-card'
       );
-    });
-
-    // Cards: GPU-only transform + opacity (zero blur-repaint lag on scroll)
-    const groups = [
-      '.exp-strip-chip',
-      '.exp-company-card',
-      '.impact-card',
-      '.srv-card',
-      '.bento-photo-card',
-      '.proj-cat-card'
-    ];
-
-    groups.forEach(selector => {
-      const els = gsap.utils.toArray(selector);
-      if (!els.length) return;
-      gsap.fromTo(
-        els,
-        { y: 28, opacity: 0, scale: 0.98 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 1.0,
-          stagger: 0.13,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: els[0].parentElement,
-            start: 'top 84%',
-            once: true
+      headers.forEach(el => {
+        gsap.fromTo(
+          el,
+          { y: 32, opacity: 0, filter: 'blur(6px)' },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.9,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,filter',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true
+            }
           }
-        }
-      );
-    });
+        );
+      });
 
-    // 4. Impact Counters
-    _setupImpactCounters();
+      // 3. Staggered Card Groups (GPU transform + opacity, zero lag)
+      const groups = [
+        '.exp-strip-chip',
+        '.exp-company-card',
+        '.impact-card',
+        '.srv-card',
+        '.bento-photo-card',
+        '.proj-cat-card'
+      ];
 
-    // 5. Scrubbed Noodle Line Draw (GPU stroke-dashoffset)
-    _setupNoodleLineDraw();
+      groups.forEach(selector => {
+        const els = gsap.utils.toArray(selector);
+        if (!els.length) return;
+        gsap.fromTo(
+          els,
+          { y: 38, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.85,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: els[0].parentElement,
+              start: 'top 86%',
+              once: true
+            }
+          }
+        );
+      });
 
-    ScrollTrigger.refresh();
+      _setupImpactCounters();
+      _setupNoodleLineDraw();
+
+      ScrollTrigger.refresh();
+    }
   }
+}
+
+function _setupHeroEntrance() {
+  const heroItems = gsap.utils.toArray(
+    '.about-top-meta, .about-me-heading, .about-headline, .about-bio-text, .about-role-pill, .about-cta-btn, .sw-icon-wrapper'
+  );
+  if (heroItems.length) {
+    gsap.fromTo(
+      heroItems,
+      { y: 20, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.75,
+        stagger: 0.055,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity'
+      }
+    );
+  }
+
+  const photoFrame = document.querySelector('.about-image-wrapper');
+  if (photoFrame) {
+    gsap.fromTo(
+      photoFrame,
+      { scale: 0.93, opacity: 0, y: 24 },
+      { scale: 1, opacity: 1, y: 0, duration: 0.95, ease: 'power3.out', clearProps: 'transform,opacity' }
+    );
+  }
+}
+
+function _setupCardMicroTilt() {
+  const cards = document.querySelectorAll('.exp-company-card, .srv-card, .bento-photo-card, .proj-cat-card, .impact-card');
+  cards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotX = (-y * 5).toFixed(2);
+      const rotY = (x * 5).toFixed(2);
+      card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
 }
 
 function _setupScrollProgressAndNavbar() {
@@ -140,8 +186,8 @@ function _setupMagneticButtons() {
   targets.forEach(btn => {
     btn.addEventListener('mousemove', (e) => {
       const rect = btn.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.16;
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
       btn.style.transform = `translate(${dx}px, ${dy}px)`;
     });
     btn.addEventListener('mouseleave', () => {
@@ -181,7 +227,6 @@ function _setupNoodleLineDraw() {
   paths.forEach((path) => {
     if (typeof path.getTotalLength !== 'function') return;
     const len = path.getTotalLength();
-    // Skip dashed paths for dashoffset overwrite, animate subtle opacity instead
     if (path.getAttribute('stroke-dasharray')) {
       gsap.fromTo(path, { opacity: 0 }, {
         opacity: 1,
@@ -200,7 +245,7 @@ function _setupNoodleLineDraw() {
         trigger: '.content-wrapper',
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 1.2
+        scrub: 1.0
       }
     });
   });

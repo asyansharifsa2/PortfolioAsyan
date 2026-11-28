@@ -273,3 +273,55 @@ body {
   .admin-sidebar { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
   .tab-btn { white-space: nowrap; }
 }
+
+/* Drag & Drop Reorder Styles */
+.item-card[draggable="true"],
+.drag-row[draggable="true"] {
+  cursor: grab;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.item-card.is-dragging,
+.drag-row.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.97);
+}
+
+.item-card.drag-over,
+.drag-row.drag-over {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+}
+
+.drag-handle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.move-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.move-btn {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.move-btn:hover {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}

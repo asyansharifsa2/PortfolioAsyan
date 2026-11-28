@@ -37,6 +37,78 @@ function markSaved() {
   ind.style.background = '#d1fae5';
 }
 
+function attachDragReorder(container, getList, onAfterReorder) {
+  if (!container) return;
+  let dragFromIdx = null;
+  const items = container.querySelectorAll('[data-drag-idx]');
+  items.forEach(el => {
+    el.setAttribute('draggable', 'true');
+    el.addEventListener('dragstart', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+        e.preventDefault();
+        return;
+      }
+      dragFromIdx = Number(el.dataset.dragIdx);
+      el.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('is-dragging');
+      container.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+    });
+    el.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.classList.add('drag-over');
+    });
+    el.addEventListener('dragleave', () => {
+      el.classList.remove('drag-over');
+    });
+    el.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      const toIdx = Number(el.dataset.dragIdx);
+      if (dragFromIdx === null || dragFromIdx === toIdx) return;
+      const list = getList();
+      const [moved] = list.splice(dragFromIdx, 1);
+      list.splice(toIdx, 0, moved);
+      dragFromIdx = null;
+      markUnsaved();
+      onAfterReorder();
+    });
+  });
+}
+
+window.moveListItem = (section, idx, dir) => {
+  let list = null;
+  let rerender = null;
+  if (section === 'tools') { list = state.about.tools; rerender = renderToolsAdmin; }
+  else if (section === 'personal') { list = state.personalPhotos; rerender = renderPersonalPhotos; }
+  else if (section === 'companies') { list = state.companies; rerender = () => { renderCompanies(); populateBrandSelect(); }; }
+  else if (section === 'works') { list = state.projects[activeWorkTab]; rerender = renderWorks; }
+  else if (section === 'impact') { list = state.impact; rerender = renderImpactAdmin; }
+  else if (section === 'services') { list = state.services; rerender = renderServicesAdmin; }
+
+  if (!list) return;
+  const target = idx + dir;
+  if (target < 0 || target >= list.length) return;
+  const [moved] = list.splice(idx, 1);
+  list.splice(target, 0, moved);
+  markUnsaved();
+  rerender();
+};
+
+function dragHeaderHtml(section, idx) {
+  return `
+    <div class="drag-handle-bar">
+      <span><i class="fas fa-grip-vertical"></i> Drag #${idx + 1}</span>
+      <span class="move-btns">
+        <button type="button" class="move-btn" onclick="moveListItem('${section}', ${idx}, -1)" title="Move up/left">↑</button>
+        <button type="button" class="move-btn" onclick="moveListItem('${section}', ${idx}, 1)" title="Move down/right">↓</button>
+      </span>
+    </div>
+  `;
+}
+
 function extractYouTubeId(input = '') {
   const trimmed = input.trim();
   if (!trimmed) return '';
@@ -205,7 +277,8 @@ async function renderToolsAdmin() {
   const icons = await Promise.all(tools.map(t => resolveMediaSrc(t.icon)));
 
   list.innerHTML = tools.map((t, idx) => `
-    <div class="item-card">
+    <div class="item-card" data-drag-idx="${idx}">
+      ${dragHeaderHtml('tools', idx)}
       <div style="display:flex;align-items:center;gap:12px;">
         <img src="${escapeHtml(icons[idx] || t.icon)}" alt="${escapeHtml(t.name)}" style="width:42px;height:42px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;padding:4px;" />
         <input type="text" class="flat-input" value="${escapeHtml(t.name)}" onchange="updateToolName(${idx}, this.value)" />
@@ -215,6 +288,8 @@ async function renderToolsAdmin() {
       </div>
     </div>
   `).join('');
+
+  attachDragReorder(list, () => state.about.tools, renderToolsAdmin);
 }
 
 window.updateToolName = (idx, val) => {
@@ -236,7 +311,8 @@ async function renderPersonalPhotos() {
   const srcs = await Promise.all(photos.map(p => resolveMediaSrc(p.src)));
 
   list.innerHTML = photos.map((p, idx) => `
-    <div class="item-card">
+    <div class="item-card" data-drag-idx="${idx}">
+      ${dragHeaderHtml('personal', idx)}
       ${srcs[idx] ? `<img class="item-thumb" src="${escapeHtml(srcs[idx])}" alt="${escapeHtml(p.caption)}" />` : ''}
       <div class="item-title">${escapeHtml(p.caption || 'Personal Photo')}</div>
       <div class="item-meta">${escapeHtml(p.tag || 'Behind the Work')}</div>
@@ -245,6 +321,8 @@ async function renderPersonalPhotos() {
       </div>
     </div>
   `).join('');
+
+  attachDragReorder(list, () => state.personalPhotos, renderPersonalPhotos);
 }
 
 window.deletePersonalPhoto = (idx) => {
@@ -268,7 +346,8 @@ async function renderCompanies() {
   const logos = await Promise.all(companies.map(c => resolveMediaSrc(c.logo)));
 
   list.innerHTML = companies.map((c, idx) => `
-    <div class="item-card">
+    <div class="item-card" data-drag-idx="${idx}">
+      ${dragHeaderHtml('companies', idx)}
       ${logos[idx] ? `<img class="item-thumb" style="object-fit:contain;padding:8px;" src="${escapeHtml(logos[idx])}" alt="${escapeHtml(c.company)}" />` : ''}
       <div class="item-title">${escapeHtml(c.role)}</div>
       <div class="item-meta"><strong>${escapeHtml(c.company)}</strong> • ${escapeHtml(c.type)}</div>
@@ -279,6 +358,8 @@ async function renderCompanies() {
       </div>
     </div>
   `).join('');
+
+  attachDragReorder(list, () => state.companies, () => { renderCompanies(); populateBrandSelect(); });
 }
 
 window.editCompany = (idx) => {
@@ -342,7 +423,8 @@ async function renderWorks() {
     }
 
     return `
-      <div class="item-card">
+      <div class="item-card" data-drag-idx="${idx}">
+        ${dragHeaderHtml('works', idx)}
         ${thumbHtml}
         <div class="item-title">${escapeHtml(item.title || 'Untitled')}</div>
         <div class="item-meta">${escapeHtml(item.brandName || 'Personal')} ${item.year ? `• ${escapeHtml(item.year)}` : ''}</div>
@@ -357,6 +439,8 @@ async function renderWorks() {
       </div>
     `;
   }).join('');
+
+  attachDragReorder(list, () => state.projects[activeWorkTab], renderWorks);
 }
 
 window.toggleWorkPreview = (idx, checked) => {
@@ -378,7 +462,8 @@ function renderImpactAdmin() {
   if (!list) return;
   const items = state.impact || [];
   list.innerHTML = items.map((item, idx) => `
-    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+    <div class="drag-row" data-drag-idx="${idx}" style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+      ${dragHeaderHtml('impact', idx)}
       <div style="display:flex;gap:8px;">
         <input type="text" class="flat-input" placeholder="Metric (e.g. 25+)" value="${escapeHtml(item.metric || '')}" oninput="updateImpact(${idx}, 'metric', this.value)" style="max-width:110px;" />
         <input type="text" class="flat-input" placeholder="Label" value="${escapeHtml(item.label || '')}" oninput="updateImpact(${idx}, 'label', this.value)" />
@@ -389,6 +474,8 @@ function renderImpactAdmin() {
       </div>
     </div>
   `).join('');
+
+  attachDragReorder(list, () => state.impact, renderImpactAdmin);
 }
 
 window.updateImpact = (idx, key, val) => {
@@ -408,7 +495,8 @@ function renderServicesAdmin() {
   if (!list) return;
   const items = state.services || [];
   list.innerHTML = items.map((srv, idx) => `
-    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+    <div class="drag-row" data-drag-idx="${idx}" style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+      ${dragHeaderHtml('services', idx)}
       <div style="display:flex;gap:8px;">
         <input type="text" class="flat-input" placeholder="Service Title" value="${escapeHtml(srv.title || '')}" oninput="updateService(${idx}, 'title', this.value)" />
         <select class="flat-input" style="max-width:120px;" onchange="updateService(${idx}, 'accent', this.value)">
@@ -421,6 +509,8 @@ function renderServicesAdmin() {
       </div>
     </div>
   `).join('');
+
+  attachDragReorder(list, () => state.services, renderServicesAdmin);
 }
 
 window.updateService = (idx, key, val) => {

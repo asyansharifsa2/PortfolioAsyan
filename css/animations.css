@@ -76,7 +76,8 @@
 .about-cta-btn,
 .exp-strip-chip,
 .about-role-pill,
-.proj-drive-btn {
+.proj-drive-btn,
+.gal-item {
   position: relative;
   overflow: hidden;
 }
@@ -98,7 +99,8 @@
 .about-cta-btn::after,
 .exp-strip-chip::after,
 .about-role-pill::after,
-.proj-drive-btn::after {
+.proj-drive-btn::after,
+.gal-item::after {
   content: '';
   position: absolute;
   top: 0;
@@ -133,7 +135,8 @@
 .about-cta-btn:hover::after,
 .exp-strip-chip:hover::after,
 .about-role-pill:hover::after,
-.proj-drive-btn:hover::after {
+.proj-drive-btn:hover::after,
+.gal-item:hover::after {
   animation: shine-sweep 0.85s ease-out forwards;
 }
 
