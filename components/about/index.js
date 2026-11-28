@@ -1,18 +1,59 @@
+// components/about/index.js
 import { loadComponent } from '../../js/shared/utils.js';
+import { escapeHtml, resolveMediaSrc } from '../../js/shared/store.js';
 
-export async function mountAbout(container) {
+export async function mountAbout(container, data) {
   if (!container) return;
 
-  // 1. Inject HTML
   await loadComponent(container, './components/about/about.html');
 
-  // 2. Load CSS
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = './components/about/about.css';
   document.head.appendChild(link);
 
-  // 3. Light CSS-based entrance (no GSAP needed for perf)
+  const about = data?.about || {};
+
+  const badgeEl    = container.querySelector('#about-badge');
+  const locEl      = container.querySelector('#about-location-tag');
+  const headingEl  = container.querySelector('#about-heading');
+  const headlineEl = container.querySelector('#about-headline');
+  const bioEl      = container.querySelector('#about-bio-text');
+  const rolesEl    = container.querySelector('#about-role-pills');
+  const photoEl    = container.querySelector('#about-profile-photo');
+  const toolsRow   = container.querySelector('#about-tools-row');
+
+  if (badgeEl && about.badge) badgeEl.textContent = about.badge;
+  if (locEl && about.locationTag) {
+    locEl.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${escapeHtml(about.locationTag)}`;
+  }
+  if (headingEl && about.heading) headingEl.textContent = about.heading;
+  if (headlineEl && about.headline) headlineEl.textContent = about.headline;
+  if (bioEl && about.bio) bioEl.textContent = about.bio;
+
+  if (rolesEl && Array.isArray(about.rolePills)) {
+    rolesEl.innerHTML = about.rolePills.map(role => `
+      <span class="about-role-pill">${escapeHtml(role)}</span>
+    `).join('');
+  }
+
+  if (photoEl && about.photo) {
+    const resolvedPhoto = await resolveMediaSrc(about.photo);
+    if (resolvedPhoto) photoEl.src = resolvedPhoto;
+    if (about.fullName) photoEl.alt = about.fullName;
+  }
+
+  if (toolsRow && Array.isArray(about.tools)) {
+    const resolvedIcons = await Promise.all(about.tools.map(t => resolveMediaSrc(t.icon)));
+    toolsRow.innerHTML = about.tools.map((tool, i) => `
+      <div class="sw-icon-wrapper" title="${escapeHtml(tool.name)}">
+        <div class="sw-icon sw-img-icon">
+          <img src="${escapeHtml(resolvedIcons[i] || tool.icon)}" alt="${escapeHtml(tool.name)}" />
+        </div>
+      </div>
+    `).join('');
+  }
+
   _setupEntranceAnim(container);
 }
 
@@ -22,7 +63,6 @@ function _setupEntranceAnim(container) {
 
   if (!photoCol || !bioCol) return;
 
-  // Use IntersectionObserver for smooth entrance — no layout thrash
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {

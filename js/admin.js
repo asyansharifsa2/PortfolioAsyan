@@ -1,0 +1,690 @@
+// js/admin.js — Studio CMS Controller (Supabase Auth/DB/Storage + Local Preview Fallback)
+import {
+  ADMIN_PIN_KEY,
+  DEFAULT_PIN,
+  escapeHtml,
+  getPortfolioData,
+  resetPortfolioDraft,
+  resolveMediaSrc,
+  savePortfolioDraft
+} from './shared/store.js';
+import { clearAllMediaBlobs, saveMediaBlob } from './shared/media-db.js';
+import { SUPABASE_CONFIG, isSupabaseConfigured } from './shared/supabase-config.js';
+
+let state = null;
+let activeWorkTab = 'graphic';
+let supabaseToken = sessionStorage.getItem('asyan_sb_token') || '';
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function markUnsaved() {
+  const ind = $('#draft-indicator');
+  ind.textContent = 'Unsaved edits';
+  ind.style.background = '#fef3c7';
+}
+
+function markSaved() {
+  const ind = $('#draft-indicator');
+  ind.textContent = isSupabaseConfigured() ? 'Ready to Publish' : 'Saved in Browser';
+  ind.style.background = '#d1fae5';
+}
+
+function extractYouTubeId(input = '') {
+  const trimmed = input.trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : trimmed;
+}
+
+async function uploadMedia(file, prefix) {
+  if (isSupabaseConfigured() && supabaseToken) {
+    const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+    const path = `${prefix}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const res = await fetch(`${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.bucket}/${path}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${supabaseToken}`,
+        'Content-Type': file.type || 'application/octet-stream'
+      },
+      body: file
+    });
+    if (!res.ok) throw new Error(`Storage upload failed (${res.status})`);
+    return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${SUPABASE_CONFIG.bucket}/${path}`;
+  }
+  return await saveMediaBlob(`${prefix}_${Date.now()}`, file);
+}
+
+// ── AUTH GATE ──
+function initAuth() {
+  const gate = $('#admin-login-gate');
+  const ws = $('#admin-workspace');
+  const form = $('#login-form');
+
+  if (isSupabaseConfigured()) {
+    $('#auth-mode-badge').textContent = 'SUPABASE AUTH';
+    $('#supabase-email-wrap').classList.remove('hidden');
+    $('#pin-input').placeholder = 'Supabase Password';
+    $('#btn-publish-supabase').classList.remove('hidden');
+    $('#supabase-status-text').innerHTML = 'Mode saat ini: <strong>Supabase Connected</strong>. Klik <strong>Publish Live</strong> di atas untuk menyimpan langsung ke database.';
+  }
+
+  const isUnlocked = isSupabaseConfigured()
+    ? Boolean(supabaseToken)
+    : sessionStorage.getItem('asyan_admin_unlocked') === '1';
+
+  if (isUnlocked) {
+    gate.classList.add('hidden');
+    ws.classList.remove('hidden');
+    bootAdmin();
+    return;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = $('#pin-input').value.trim();
+
+    if (isSupabaseConfigured()) {
+      const email = $('#admin-email-input').value.trim();
+      try {
+        const res = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_CONFIG.anonKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error_description || 'Login failed');
+        }
+        supabaseToken = data.access_token;
+        sessionStorage.setItem('asyan_sb_token', supabaseToken);
+        gate.classList.add('hidden');
+        ws.classList.remove('hidden');
+        bootAdmin();
+      } catch (err) {
+        $('#login-error').textContent = err.message;
+      }
+      return;
+    }
+
+    const expected = localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_PIN;
+    if (password === expected) {
+      sessionStorage.setItem('asyan_admin_unlocked', '1');
+      gate.classList.add('hidden');
+      ws.classList.remove('hidden');
+      bootAdmin();
+    } else {
+      $('#login-error').textContent = 'Incorrect PIN. Please try again.';
+    }
+  });
+}
+
+// ── BOOT WORKSPACE ──
+async function bootAdmin() {
+  state = structuredClone(await getPortfolioData(true));
+  if (!Array.isArray(state.personalPhotos)) state.personalPhotos = [];
+  setupTabs();
+  populateOverview();
+  renderToolsAdmin();
+  renderPersonalPhotos();
+  renderCompanies();
+  populateBrandSelect();
+  renderWorks();
+  populateSkillsAndContact();
+  setupActions();
+}
+
+function setupTabs() {
+  $$('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.tab-btn').forEach(b => b.classList.remove('active'));
+      $$('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $(`#tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  $$('.subtab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.subtab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeWorkTab = btn.dataset.work;
+      updateWorkFormUI();
+      renderWorks();
+    });
+  });
+}
+
+// ── TAB 1: OVERVIEW ──
+async function populateOverview() {
+  const a = state.about;
+  $('#adm-badge').value = a.badge || '';
+  $('#adm-location-tag').value = a.locationTag || '';
+  $('#adm-heading').value = a.heading || '';
+  $('#adm-fullname').value = a.fullName || '';
+  $('#adm-headline').value = a.headline || '';
+  $('#adm-role-pills').value = (a.rolePills || []).join(', ');
+  $('#adm-bio').value = a.bio || '';
+  $('#adm-photo-url').value = a.photo || '';
+  $('#adm-photo-preview').src = await resolveMediaSrc(a.photo) || './assets/Photo.jpg';
+
+  $('#adm-photo-file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const uri = await uploadMedia(file, 'profile');
+    state.about.photo = uri;
+    $('#adm-photo-url').value = uri;
+    $('#adm-photo-preview').src = await resolveMediaSrc(uri);
+    markUnsaved();
+    showToast('Profile photo updated!');
+  });
+
+  $('#adm-photo-url').addEventListener('input', async (e) => {
+    state.about.photo = e.target.value.trim();
+    $('#adm-photo-preview').src = await resolveMediaSrc(state.about.photo);
+    markUnsaved();
+  });
+}
+
+// ── TAB 1B: TOOLS & PLATFORMS ──
+async function renderToolsAdmin() {
+  const list = $('#tools-admin-list');
+  if (!list) return;
+  const tools = state.about.tools || [];
+  const icons = await Promise.all(tools.map(t => resolveMediaSrc(t.icon)));
+
+  list.innerHTML = tools.map((t, idx) => `
+    <div class="item-card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="${escapeHtml(icons[idx] || t.icon)}" alt="${escapeHtml(t.name)}" style="width:42px;height:42px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;padding:4px;" />
+        <input type="text" class="flat-input" value="${escapeHtml(t.name)}" onchange="updateToolName(${idx}, this.value)" />
+      </div>
+      <div class="item-actions">
+        <button class="flat-btn pink" onclick="deleteTool(${idx})"><i class="fas fa-trash"></i> Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.updateToolName = (idx, val) => {
+  if (!state.about.tools?.[idx]) return;
+  state.about.tools[idx].name = val.trim();
+  markUnsaved();
+};
+
+window.deleteTool = (idx) => {
+  state.about.tools.splice(idx, 1);
+  renderToolsAdmin();
+  markUnsaved();
+};
+
+// ── TAB 2: PERSONAL PHOTOS ──
+async function renderPersonalPhotos() {
+  const list = $('#pp-list');
+  const photos = state.personalPhotos || [];
+  const srcs = await Promise.all(photos.map(p => resolveMediaSrc(p.src)));
+
+  list.innerHTML = photos.map((p, idx) => `
+    <div class="item-card">
+      ${srcs[idx] ? `<img class="item-thumb" src="${escapeHtml(srcs[idx])}" alt="${escapeHtml(p.caption)}" />` : ''}
+      <div class="item-title">${escapeHtml(p.caption || 'Personal Photo')}</div>
+      <div class="item-meta">${escapeHtml(p.tag || 'Behind the Work')}</div>
+      <div class="item-actions">
+        <button class="flat-btn pink" onclick="deletePersonalPhoto(${idx})"><i class="fas fa-trash"></i> Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.deletePersonalPhoto = (idx) => {
+  state.personalPhotos.splice(idx, 1);
+  renderPersonalPhotos();
+  markUnsaved();
+};
+
+// ── TAB 3: COMPANIES & BRANDS ──
+function populateBrandSelect() {
+  const sel = $('#work-brand-select');
+  if (!sel) return;
+  const companies = state.companies || [];
+  sel.innerHTML = `<option value="">-- Personal / General --</option>` +
+    companies.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.company)}</option>`).join('');
+}
+
+async function renderCompanies() {
+  const list = $('#companies-list');
+  const companies = state.companies || [];
+  const logos = await Promise.all(companies.map(c => resolveMediaSrc(c.logo)));
+
+  list.innerHTML = companies.map((c, idx) => `
+    <div class="item-card">
+      ${logos[idx] ? `<img class="item-thumb" style="object-fit:contain;padding:8px;" src="${escapeHtml(logos[idx])}" alt="${escapeHtml(c.company)}" />` : ''}
+      <div class="item-title">${escapeHtml(c.role)}</div>
+      <div class="item-meta"><strong>${escapeHtml(c.company)}</strong> • ${escapeHtml(c.type)}</div>
+      <div class="item-meta">${escapeHtml(c.period || '')}</div>
+      <div class="item-actions">
+        <button class="flat-btn white" onclick="editCompany(${idx})"><i class="fas fa-edit"></i> Edit</button>
+        <button class="flat-btn pink" onclick="deleteCompany(${idx})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.editCompany = (idx) => {
+  const c = state.companies[idx];
+  $('#comp-edit-index').value = idx;
+  $('#comp-name').value = c.company || '';
+  $('#comp-role').value = c.role || '';
+  $('#comp-period').value = c.period || '';
+  $('#comp-type').value = c.type || 'Company';
+  $('#comp-logo-url').value = c.logo || '';
+  $('#comp-desc').value = c.description || '';
+  $('#company-form-box').scrollIntoView({ behavior: 'smooth' });
+};
+
+window.deleteCompany = (idx) => {
+  state.companies.splice(idx, 1);
+  renderCompanies();
+  populateBrandSelect();
+  markUnsaved();
+};
+
+function clearCompanyForm() {
+  $('#comp-edit-index').value = -1;
+  $('#comp-name').value = '';
+  $('#comp-role').value = '';
+  $('#comp-period').value = '';
+  $('#comp-type').value = 'Company';
+  $('#comp-logo-url').value = '';
+  $('#comp-logo-file').value = '';
+  $('#comp-desc').value = '';
+}
+
+// ── TAB 4: WORKS ──
+function updateWorkFormUI() {
+  const labels = {
+    graphic: 'Graphic Design',
+    video: 'Video & Motion Graphic',
+    photo: 'Photography',
+    code: 'Code & Vibe Coding'
+  };
+  $('#work-add-title').textContent = `Add Item to ${labels[activeWorkTab]}`;
+  $('#work-video-extra').classList.toggle('hidden', activeWorkTab !== 'video');
+  $('#work-code-extra').classList.toggle('hidden', activeWorkTab !== 'code');
+}
+
+async function renderWorks() {
+  const list = $('#works-list');
+  const items = state.projects[activeWorkTab] || [];
+  const srcs = await Promise.all(items.map(i => resolveMediaSrc(i.src)));
+
+  list.innerHTML = items.map((item, idx) => {
+    const resolved = srcs[idx];
+    const isVideo = activeWorkTab === 'video' || item.mediaType === 'video' || /\.(mp4|mov|webm)$/i.test(item.src || '');
+    let thumbHtml = '';
+    if (item.type === 'youtube' && item.youtubeId) {
+      thumbHtml = `<img class="item-thumb" src="https://img.youtube.com/vi/${escapeHtml(item.youtubeId)}/hqdefault.jpg" alt="${escapeHtml(item.title)}" />`;
+    } else if (isVideo && resolved) {
+      thumbHtml = `<video class="item-thumb" src="${escapeHtml(resolved)}" muted preload="metadata"></video>`;
+    } else if (resolved) {
+      thumbHtml = `<img class="item-thumb" src="${escapeHtml(resolved)}" alt="${escapeHtml(item.title)}" />`;
+    }
+
+    return `
+      <div class="item-card">
+        ${thumbHtml}
+        <div class="item-title">${escapeHtml(item.title || 'Untitled')}</div>
+        <div class="item-meta">${escapeHtml(item.brandName || 'Personal')} ${item.year ? `• ${escapeHtml(item.year)}` : ''}</div>
+        ${item.category ? `<div class="item-meta">${escapeHtml(item.category)}</div>` : ''}
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
+          <input type="checkbox" ${item.showInPreview ? 'checked' : ''} onchange="toggleWorkPreview(${idx}, this.checked)" />
+          Display on Home Card
+        </label>
+        <div class="item-actions">
+          <button class="flat-btn pink" onclick="deleteWork(${idx})"><i class="fas fa-trash"></i> Remove</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.toggleWorkPreview = (idx, checked) => {
+  const item = state.projects[activeWorkTab]?.[idx];
+  if (!item) return;
+  item.showInPreview = checked;
+  markUnsaved();
+};
+
+window.deleteWork = (idx) => {
+  state.projects[activeWorkTab].splice(idx, 1);
+  renderWorks();
+  markUnsaved();
+};
+
+// ── TAB 5: IMPACT, SERVICES & CONTACT ──
+function renderImpactAdmin() {
+  const list = $('#impact-admin-list');
+  if (!list) return;
+  const items = state.impact || [];
+  list.innerHTML = items.map((item, idx) => `
+    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:8px;">
+        <input type="text" class="flat-input" placeholder="Metric (e.g. 25+)" value="${escapeHtml(item.metric || '')}" oninput="updateImpact(${idx}, 'metric', this.value)" style="max-width:110px;" />
+        <input type="text" class="flat-input" placeholder="Label" value="${escapeHtml(item.label || '')}" oninput="updateImpact(${idx}, 'label', this.value)" />
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" class="flat-input" placeholder="Subtitle" value="${escapeHtml(item.sub || '')}" oninput="updateImpact(${idx}, 'sub', this.value)" />
+        <button class="flat-btn pink" onclick="deleteImpact(${idx})" title="Remove"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.updateImpact = (idx, key, val) => {
+  if (!state.impact?.[idx]) return;
+  state.impact[idx][key] = val;
+  markUnsaved();
+};
+
+window.deleteImpact = (idx) => {
+  state.impact.splice(idx, 1);
+  renderImpactAdmin();
+  markUnsaved();
+};
+
+function renderServicesAdmin() {
+  const list = $('#services-admin-list');
+  if (!list) return;
+  const items = state.services || [];
+  list.innerHTML = items.map((srv, idx) => `
+    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:8px;">
+        <input type="text" class="flat-input" placeholder="Service Title" value="${escapeHtml(srv.title || '')}" oninput="updateService(${idx}, 'title', this.value)" />
+        <select class="flat-input" style="max-width:120px;" onchange="updateService(${idx}, 'accent', this.value)">
+          ${['blue','pink','yellow','purple','green','teal'].map(c => `<option value="${c}" ${srv.accent === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" class="flat-input" placeholder="Description" value="${escapeHtml(srv.description || '')}" oninput="updateService(${idx}, 'description', this.value)" />
+        <button class="flat-btn pink" onclick="deleteService(${idx})" title="Remove"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.updateService = (idx, key, val) => {
+  if (!state.services?.[idx]) return;
+  state.services[idx][key] = val;
+  markUnsaved();
+};
+
+window.deleteService = (idx) => {
+  state.services.splice(idx, 1);
+  renderServicesAdmin();
+  markUnsaved();
+};
+
+function populateSkillsAndContact() {
+  renderImpactAdmin();
+  renderServicesAdmin();
+
+  const c = state.contact;
+  $('#adm-contact-badge').value = c.badge || '';
+  $('#adm-contact-headline').value = c.headline || '';
+  $('#adm-contact-desc').value = c.description || '';
+  $('#adm-contact-email').value = c.email || '';
+  $('#adm-contact-location').value = c.location || '';
+  $('#adm-contact-wa').value = c.whatsapp || '';
+  $('#adm-drive-url').value = state.projects.driveUrl || '';
+}
+
+function collectAllInputs() {
+  state.about.badge = $('#adm-badge').value.trim();
+  state.about.locationTag = $('#adm-location-tag').value.trim();
+  state.about.heading = $('#adm-heading').value.trim();
+  state.about.fullName = $('#adm-fullname').value.trim();
+  state.about.headline = $('#adm-headline').value.trim();
+  state.about.rolePills = $('#adm-role-pills').value.split(',').map(s => s.trim()).filter(Boolean);
+  state.about.bio = $('#adm-bio').value.trim();
+
+  state.contact.badge = $('#adm-contact-badge').value.trim();
+  state.contact.headline = $('#adm-contact-headline').value.trim();
+  state.contact.description = $('#adm-contact-desc').value.trim();
+  state.contact.email = $('#adm-contact-email').value.trim();
+  state.contact.location = $('#adm-contact-location').value.trim();
+  state.contact.whatsapp = $('#adm-contact-wa').value.trim();
+  state.projects.driveUrl = $('#adm-drive-url').value.trim();
+}
+
+// ── ACTIONS ──
+function setupActions() {
+  $('#btn-add-impact')?.addEventListener('click', () => {
+    if (!Array.isArray(state.impact)) state.impact = [];
+    state.impact.push({ metric: '10+', label: 'New Metric', sub: 'Short description' });
+    renderImpactAdmin();
+    markUnsaved();
+  });
+
+  $('#btn-add-service')?.addEventListener('click', () => {
+    if (!Array.isArray(state.services)) state.services = [];
+    state.services.push({ title: 'New Service', icon: 'fas fa-bolt', accent: 'blue', description: 'Service description...' });
+    renderServicesAdmin();
+    markUnsaved();
+  });
+  $('#tool-icon-file')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $('#tool-icon-url').value = await uploadMedia(file, 'tools');
+    if (!$('#tool-name-input').value) {
+      $('#tool-name-input').value = file.name.replace(/\.[^/.]+$/, '');
+    }
+    showToast('Tool icon ready!');
+  });
+
+  $('#btn-add-tool')?.addEventListener('click', () => {
+    const name = $('#tool-name-input').value.trim();
+    const icon = $('#tool-icon-url').value.trim();
+    if (!name || !icon) return showToast('Tool name and icon are required!');
+    if (!Array.isArray(state.about.tools)) state.about.tools = [];
+    state.about.tools.push({ name, icon });
+    $('#tool-name-input').value = '';
+    $('#tool-icon-url').value = '';
+    $('#tool-icon-file').value = '';
+    renderToolsAdmin();
+    markUnsaved();
+    showToast('Tool added!');
+  });
+  $('#pp-file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $('#pp-src').value = await uploadMedia(file, 'personal');
+    showToast('Personal photo ready!');
+  });
+
+  $('#btn-add-pp').addEventListener('click', () => {
+    const src = $('#pp-src').value.trim();
+    if (!src) return showToast('Upload or paste photo path!');
+    state.personalPhotos.unshift({
+      id: `pp-${Date.now()}`,
+      src,
+      caption: $('#pp-caption').value.trim() || 'Behind the Work',
+      tag: $('#pp-tag').value.trim() || 'Snapshot'
+    });
+    $('#pp-caption').value = '';
+    $('#pp-tag').value = '';
+    $('#pp-src').value = '';
+    $('#pp-file').value = '';
+    renderPersonalPhotos();
+    markUnsaved();
+    showToast('Added personal photo!');
+  });
+
+  $('#comp-logo-file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $('#comp-logo-url').value = await uploadMedia(file, 'logos');
+    showToast('Logo uploaded!');
+  });
+
+  $('#btn-save-company').addEventListener('click', () => {
+    const idx = parseInt($('#comp-edit-index').value, 10);
+    const entry = {
+      id: idx >= 0 ? state.companies[idx].id : `brand-${Date.now()}`,
+      company: $('#comp-name').value.trim(),
+      role: $('#comp-role').value.trim(),
+      period: $('#comp-period').value.trim(),
+      type: $('#comp-type').value,
+      logo: $('#comp-logo-url').value.trim(),
+      description: $('#comp-desc').value.trim()
+    };
+    if (!entry.company || !entry.role) return showToast('Name and role are required!');
+    if (idx >= 0) state.companies[idx] = entry;
+    else state.companies.unshift(entry);
+
+    clearCompanyForm();
+    renderCompanies();
+    populateBrandSelect();
+    markUnsaved();
+    showToast('Brand/Company saved!');
+  });
+
+  $('#btn-cancel-company').addEventListener('click', clearCompanyForm);
+  $('#btn-add-company').addEventListener('click', () => {
+    clearCompanyForm();
+    $('#comp-name').focus();
+  });
+
+  $('#work-file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $('#work-src').value = await uploadMedia(file, activeWorkTab);
+    if (!$('#work-title').value) $('#work-title').value = file.name.replace(/\.[^/.]+$/, '');
+    showToast('Media file ready!');
+  });
+
+  $('#btn-add-work').addEventListener('click', () => {
+    const title = $('#work-title').value.trim() || 'Untitled';
+    const src = $('#work-src').value.trim();
+    const brandSel = $('#work-brand-select');
+    const brandId = brandSel.value;
+    const brandName = brandId ? brandSel.options[brandSel.selectedIndex].text : 'Personal';
+    const year = $('#work-year').value.trim() || String(new Date().getFullYear());
+    const description = $('#work-desc').value.trim();
+
+    if (activeWorkTab === 'video') {
+      const ytId = extractYouTubeId($('#work-youtube').value);
+      if (ytId) {
+        state.projects.video.unshift({ title, type: 'youtube', youtubeId: ytId, category: $('#work-video-cat').value, brandId, brandName, year, description });
+      } else if (src) {
+        state.projects.video.unshift({ title, src, type: 'local', category: $('#work-video-cat').value, brandId, brandName, year, description });
+      } else {
+        return showToast('Upload a video or paste a YouTube URL!');
+      }
+    } else if (activeWorkTab === 'code') {
+      if (!src) return showToast('Provide a thumbnail image!');
+      state.projects.code.unshift({ title, src, url: $('#work-code-url').value.trim(), stack: $('#work-code-stack').value.trim(), brandId, brandName, year, description });
+    } else {
+      if (!src) return showToast('Upload a file or paste a path/URL!');
+      const isVid = /\.(mp4|mov|webm)$/i.test(src);
+      state.projects[activeWorkTab].unshift({
+        title,
+        src,
+        brandId,
+        brandName,
+        year,
+        description,
+        ...(activeWorkTab === 'photo' ? { mediaType: isVid ? 'video' : 'image' } : {})
+      });
+    }
+
+    $('#work-title').value = '';
+    $('#work-src').value = '';
+    $('#work-file').value = '';
+    $('#work-youtube').value = '';
+    $('#work-desc').value = '';
+    renderWorks();
+    markUnsaved();
+    showToast('Added to gallery!');
+  });
+
+  $('#btn-save-draft').addEventListener('click', () => {
+    collectAllInputs();
+    savePortfolioDraft(state);
+    markSaved();
+    showToast('Draft saved! Click Preview Portfolio to view.');
+  });
+
+  $('#btn-publish-supabase').addEventListener('click', async () => {
+    if (!isSupabaseConfigured() || !supabaseToken) return;
+    collectAllInputs();
+    try {
+      const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_CONFIG.anonKey,
+          Authorization: `Bearer ${supabaseToken}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          id: SUPABASE_CONFIG.rowId,
+          data: state,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`Publish failed (${res.status})`);
+      savePortfolioDraft(state);
+      markSaved();
+      showToast('Published live to Supabase!');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  const doExport = () => {
+    collectAllInputs();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'portfolio-data.json';
+    a.click();
+    showToast('Downloaded portfolio-data.json!');
+  };
+
+  $('#btn-export-json').addEventListener('click', doExport);
+  $('#btn-export-json-2').addEventListener('click', doExport);
+
+  $('#btn-reset-default').addEventListener('click', async () => {
+    if (!confirm('Reset all local browser edits back to default?')) return;
+    resetPortfolioDraft();
+    await clearAllMediaBlobs();
+    location.reload();
+  });
+
+  $('#btn-change-pin').addEventListener('click', () => {
+    const newPin = $('#new-pin-input').value.trim();
+    if (newPin.length < 4) return showToast('PIN must be at least 4 characters');
+    localStorage.setItem(ADMIN_PIN_KEY, newPin);
+    $('#new-pin-input').value = '';
+    showToast('Local PIN updated!');
+  });
+
+  $('#btn-logout').addEventListener('click', () => {
+    sessionStorage.removeItem('asyan_admin_unlocked');
+    sessionStorage.removeItem('asyan_sb_token');
+    location.reload();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initAuth);

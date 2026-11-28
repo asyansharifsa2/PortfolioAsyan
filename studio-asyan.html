@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Studio CMS — Asyan Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="./css/admin.css" />
+</head>
+<body>
+  <!-- LOGIN GATE -->
+  <div id="admin-login-gate" class="login-gate">
+    <div class="flat-box login-card">
+      <div class="window-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="window-title">STUDIO_ASYAN_CMS</span>
+      </div>
+      <div class="login-body">
+        <span class="pill-badge yellow" id="auth-mode-badge">LOCAL PREVIEW AUTH</span>
+        <h1>Studio Admin</h1>
+        <p id="auth-desc">Sign in to manage personal photos, brands, companies, videos, and text.</p>
+        <form id="login-form">
+          <div id="supabase-email-wrap" class="hidden">
+            <input type="email" id="admin-email-input" class="flat-input" placeholder="Admin Email (Supabase)" style="margin-bottom:10px;" />
+          </div>
+          <input type="password" id="pin-input" class="flat-input" placeholder="Password / Local PIN (default: asyan2026)" required />
+          <button type="submit" class="flat-btn primary full">Unlock Studio <i class="fas fa-unlock"></i></button>
+        </form>
+        <p id="login-error" class="error-msg"></p>
+        <a href="./?skipIntro=true" class="back-link"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN WORKSPACE -->
+  <div id="admin-workspace" class="admin-workspace hidden">
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <span class="brand-badge">STUDIO ASYAN</span>
+        <span class="draft-indicator" id="draft-indicator">Synced</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="./?skipIntro=true" target="_blank" class="flat-btn white">
+          <i class="fas fa-eye"></i> Preview Portfolio
+        </a>
+        <button id="btn-save-draft" class="flat-btn green">
+          <i class="fas fa-save"></i> Save Draft
+        </button>
+        <button id="btn-publish-supabase" class="flat-btn blue hidden">
+          <i class="fas fa-cloud-upload-alt"></i> Publish Live
+        </button>
+        <button id="btn-export-json" class="flat-btn yellow">
+          <i class="fas fa-download"></i> Export JSON
+        </button>
+        <button id="btn-logout" class="flat-btn pink" title="Lock Studio">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <button class="tab-btn active" data-tab="overview"><i class="fas fa-user"></i> Overview &amp; Photo</button>
+        <button class="tab-btn" data-tab="personal"><i class="fas fa-camera-retro"></i> Personal Photos</button>
+        <button class="tab-btn" data-tab="companies"><i class="fas fa-building"></i> Brands &amp; Companies</button>
+        <button class="tab-btn" data-tab="works"><i class="fas fa-photo-video"></i> Works (4 Categories)</button>
+        <button class="tab-btn" data-tab="skills"><i class="fas fa-star"></i> Impact, Services &amp; Contact</button>
+        <button class="tab-btn" data-tab="publish"><i class="fas fa-rocket"></i> Publish &amp; Security</button>
+      </aside>
+
+      <main class="admin-main">
+        <!-- TAB 1: OVERVIEW & PHOTO -->
+        <section id="tab-overview" class="tab-panel active">
+          <h2>Overview &amp; Profile Photo</h2>
+          <div class="grid-2">
+            <div class="flat-box p-20">
+              <h3>Profile Photo</h3>
+              <div class="photo-preview-box">
+                <img id="adm-photo-preview" src="./assets/Photo.jpg" alt="Profile Preview" />
+              </div>
+              <label class="field-label">Upload New Photo</label>
+              <input type="file" id="adm-photo-file" accept="image/*" class="flat-input" />
+              <label class="field-label">Or Photo URL / Path</label>
+              <input type="text" id="adm-photo-url" class="flat-input" placeholder="./assets/Photo.jpg" />
+            </div>
+
+            <div class="flat-box p-20">
+              <h3>Bio &amp; Headline</h3>
+              <label class="field-label">Availability Badge</label>
+              <input type="text" id="adm-badge" class="flat-input" />
+              <label class="field-label">Location Tag</label>
+              <input type="text" id="adm-location-tag" class="flat-input" />
+              <label class="field-label">Section Heading</label>
+              <input type="text" id="adm-heading" class="flat-input" />
+              <label class="field-label">Full Name</label>
+              <input type="text" id="adm-fullname" class="flat-input" />
+              <label class="field-label">Headline / Role</label>
+              <input type="text" id="adm-headline" class="flat-input" />
+              <label class="field-label">Role Pills (comma separated)</label>
+              <input type="text" id="adm-role-pills" class="flat-input" />
+              <label class="field-label">Bio Text</label>
+              <textarea id="adm-bio" rows="4" class="flat-input"></textarea>
+            </div>
+          </div>
+
+          <div class="flat-box p-20" style="margin-top:20px;">
+            <h3>Tools &amp; Platforms</h3>
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div>
+                <label class="field-label">Tool Name</label>
+                <input type="text" id="tool-name-input" class="flat-input" placeholder="e.g. Adobe After Effects" />
+              </div>
+              <div>
+                <label class="field-label">Upload Icon (SVG/PNG) or Paste Path</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="file" id="tool-icon-file" accept="image/*" class="flat-input" style="flex:1;" />
+                  <input type="text" id="tool-icon-url" class="flat-input" placeholder="./components/about/Software Icon/..." style="flex:1;" />
+                  <button id="btn-add-tool" class="flat-btn blue"><i class="fas fa-plus"></i> Add Tool</button>
+                </div>
+              </div>
+            </div>
+            <div id="tools-admin-list" class="items-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PERSONAL PHOTOS (BEHIND THE WORK) -->
+        <section id="tab-personal" class="tab-panel">
+          <h2>Personal Photos ("Behind the Work")</h2>
+          <div class="flat-box p-20 mb-20">
+            <h3>Add Personal Photo Slot</h3>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Caption</label>
+                <input type="text" id="pp-caption" class="flat-input" placeholder="e.g. On Set, Studio Desk" />
+                <label class="field-label">Tag / Context</label>
+                <input type="text" id="pp-tag" class="flat-input" placeholder="e.g. Behind the Work" />
+              </div>
+              <div>
+                <label class="field-label">Upload Photo</label>
+                <input type="file" id="pp-file" accept="image/*" class="flat-input" />
+                <label class="field-label">Or Image URL / Path</label>
+                <input type="text" id="pp-src" class="flat-input" placeholder="./assets/..." />
+                <button id="btn-add-pp" class="flat-btn blue" style="margin-top:12px;">
+                  <i class="fas fa-plus"></i> Add Personal Photo
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="pp-list" class="items-grid"></div>
+        </section>
+
+        <!-- TAB 3: BRANDS & COMPANIES -->
+        <section id="tab-companies" class="tab-panel">
+          <div class="panel-header">
+            <h2>Brands, Companies &amp; Experience</h2>
+            <button id="btn-add-company" class="flat-btn blue"><i class="fas fa-plus"></i> Add Entry</button>
+          </div>
+
+          <div class="flat-box p-20 mb-20" id="company-form-box">
+            <h3>Add / Edit Brand or Company</h3>
+            <input type="hidden" id="comp-edit-index" value="-1" />
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Brand / Company / Organization</label>
+                <input type="text" id="comp-name" class="flat-input" placeholder="e.g. Artwars Festival" />
+                <label class="field-label">Role / Position</label>
+                <input type="text" id="comp-role" class="flat-input" placeholder="e.g. Lead Visual Designer" />
+                <label class="field-label">Period</label>
+                <input type="text" id="comp-period" class="flat-input" placeholder="e.g. 2024 – 2025" />
+              </div>
+              <div>
+                <label class="field-label">Category Type</label>
+                <select id="comp-type" class="flat-input">
+                  <option value="Company">Company</option>
+                  <option value="Client">Client</option>
+                  <option value="Organization">Organization</option>
+                  <option value="Freelance">Freelance</option>
+                  <option value="Leadership">Leadership</option>
+                  <option value="Education">Education</option>
+                </select>
+                <label class="field-label">Brand Logo (Upload Image/SVG)</label>
+                <input type="file" id="comp-logo-file" accept="image/*" class="flat-input" />
+                <label class="field-label">Or Logo URL / Path</label>
+                <input type="text" id="comp-logo-url" class="flat-input" placeholder="./assets/logos/brand.png" />
+              </div>
+            </div>
+            <label class="field-label">Description</label>
+            <textarea id="comp-desc" rows="3" class="flat-input"></textarea>
+            <div style="display:flex;gap:10px;margin-top:12px;">
+              <button id="btn-save-company" class="flat-btn green"><i class="fas fa-check"></i> Save Entry</button>
+              <button id="btn-cancel-company" class="flat-btn white">Clear</button>
+            </div>
+          </div>
+
+          <div id="companies-list" class="items-grid"></div>
+        </section>
+
+        <!-- TAB 4: WORKS (4 CATEGORIES x BRAND) -->
+        <section id="tab-works" class="tab-panel">
+          <h2>Manage Works &amp; Brand Relations</h2>
+          <div class="subtabs">
+            <button class="subtab-btn active" data-work="graphic">Graphic Design</button>
+            <button class="subtab-btn" data-work="video">Video &amp; Motion</button>
+            <button class="subtab-btn" data-work="photo">Photography</button>
+            <button class="subtab-btn" data-work="code">Code &amp; Vibe Coding</button>
+          </div>
+
+          <div class="flat-box p-20 mb-20">
+            <h3 id="work-add-title">Add Item to Graphic Design</h3>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Title</label>
+                <input type="text" id="work-title" class="flat-input" placeholder="Project or artwork title" />
+
+                <label class="field-label">Brand / Client</label>
+                <select id="work-brand-select" class="flat-input"></select>
+
+                <label class="field-label">Year</label>
+                <input type="text" id="work-year" class="flat-input" placeholder="2025" />
+
+                <label class="field-label">Short Description</label>
+                <input type="text" id="work-desc" class="flat-input" placeholder="Brief context for detail modal..." />
+
+                <div id="work-video-extra" class="hidden">
+                  <label class="field-label">Video Category</label>
+                  <select id="work-video-cat" class="flat-input">
+                    <option value="Motion Graphics & Animation">Motion Graphics &amp; Animation</option>
+                    <option value="Brand Content & Segments">Brand Content &amp; Segments</option>
+                    <option value="Long-Form Edits">Long-Form Edits</option>
+                    <option value="Reels & Short-Form">Reels &amp; Short-Form</option>
+                    <option value="AI Edit (AI-Assisted & Generative Workflows)">AI Edit (AI-Assisted &amp; Generative Workflows)</option>
+                  </select>
+                  <label class="field-label">YouTube URL or Video ID (optional)</label>
+                  <input type="text" id="work-youtube" class="flat-input" placeholder="https://youtu.be/... or video ID" />
+                </div>
+
+                <div id="work-code-extra" class="hidden">
+                  <label class="field-label">Live / Repo URL</label>
+                  <input type="text" id="work-code-url" class="flat-input" placeholder="https://..." />
+                  <label class="field-label">Tech Stack</label>
+                  <input type="text" id="work-code-stack" class="flat-input" placeholder="Vibe Coding • HTML • JS" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Upload File (Image or Video)</label>
+                <input type="file" id="work-file" accept="image/*,video/*" class="flat-input" />
+                <label class="field-label">Or File URL / Repo Path</label>
+                <input type="text" id="work-src" class="flat-input" placeholder="./assets/projects/..." />
+                <button id="btn-add-work" class="flat-btn blue" style="margin-top:12px;">
+                  <i class="fas fa-plus"></i> Add to Gallery
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="works-list" class="items-grid"></div>
+        </section>
+
+        <!-- TAB 5: IMPACT, SERVICES & CONTACT -->
+        <section id="tab-skills" class="tab-panel">
+          <h2>Impact Strip, Services &amp; Contact</h2>
+          <div class="grid-2">
+            <div class="flat-box p-20">
+              <h3>Impact Strip (4 Metric Cards)</h3>
+              <div id="impact-admin-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+              <button id="btn-add-impact" class="flat-btn blue" style="margin-top:12px;"><i class="fas fa-plus"></i> Add Impact Card</button>
+
+              <hr class="flat-hr" />
+              <h3>Services ("What I Do")</h3>
+              <div id="services-admin-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+              <button id="btn-add-service" class="flat-btn blue" style="margin-top:12px;"><i class="fas fa-plus"></i> Add Service</button>
+            </div>
+
+            <div class="flat-box p-20">
+              <h3>Contact &amp; Links</h3>
+              <label class="field-label">Contact Badge</label>
+              <input type="text" id="adm-contact-badge" class="flat-input" />
+              <label class="field-label">Contact Headline</label>
+              <input type="text" id="adm-contact-headline" class="flat-input" />
+              <label class="field-label">Contact Description</label>
+              <textarea id="adm-contact-desc" rows="3" class="flat-input"></textarea>
+              <label class="field-label">Email</label>
+              <input type="email" id="adm-contact-email" class="flat-input" />
+              <label class="field-label">Location</label>
+              <input type="text" id="adm-contact-location" class="flat-input" />
+              <label class="field-label">WhatsApp Link</label>
+              <input type="text" id="adm-contact-wa" class="flat-input" />
+              <label class="field-label">Google Drive Archive URL</label>
+              <input type="text" id="adm-drive-url" class="flat-input" />
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: PUBLISH & SECURITY -->
+        <section id="tab-publish" class="tab-panel">
+          <h2>Publish, Supabase &amp; Security</h2>
+          <div class="grid-2">
+            <div class="flat-box p-20">
+              <h3>Supabase &amp; Data Export</h3>
+              <p class="muted-p" id="supabase-status-text">
+                Mode saat ini: <strong>Local Preview</strong> (isi <code>js/shared/supabase-config.js</code> + jalankan <code>supabase/schema.sql</code> untuk mode production real-time).
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                <button id="btn-export-json-2" class="flat-btn yellow"><i class="fas fa-download"></i> Download portfolio-data.json</button>
+                <button id="btn-reset-default" class="flat-btn pink"><i class="fas fa-undo"></i> Reset Draft to Default</button>
+              </div>
+            </div>
+
+            <div class="flat-box p-20">
+              <h3>Change Local Preview PIN</h3>
+              <div style="display:flex;gap:10px;">
+                <input type="password" id="new-pin-input" class="flat-input" placeholder="New PIN" />
+                <button id="btn-change-pin" class="flat-btn white">Update PIN</button>
+              </div>
+              <p class="muted-p" style="margin-top:12px;">
+                Akses halaman ini hanya melalui URL langsung: <code>/studio-asyan</code> (tidak ada tombol/link di website publik).
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved!</div>
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const folderPath = 'assets/projects/Video & Motion Graphic/';
+import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
 
 const container = document.getElementById('gallery-container');
 const counterElement = document.getElementById('karya-count');
@@ -14,181 +14,133 @@ const CATEGORIES = [
   'AI Edit (AI-Assisted & Generative Workflows)'
 ];
 
-const projectFiles = [
-  {
-    title: 'Intro Vlog',
-    file: '(1) Intro Vlog.mp4',
-    category: 'Motion Graphics & Animation',
-    type: 'local'
-  },
-  {
-    title: 'Logo Animasi MPLS',
-    file: '(2) Logo Animasi MPLS.mp4',
-    category: 'Motion Graphics & Animation',
-    type: 'local'
-  },
-  {
-    title: 'Branding Content',
-    file: '(5) Branding Content.mp4',
-    category: 'Brand Content & Segments',
-    type: 'local'
-  },
-  {
-    title: 'Reels Coming soon Artwars Festival 2025',
-    file: '(6) Reels Coming soon Artwars Festival 2025.mp4',
-    category: 'Motion Graphics & Animation',
-    type: 'local'
-  },
-  {
-    title: 'Trailer Artwars Festival 2025',
-    file: '(7) Trailer Artwars Festival 2025.mp4',
-    category: 'Long-Form Edits',
-    type: 'local'
-  },
-  {
-    title: 'Twibbon Mpls 2025',
-    file: '(8) Twibbon Mpls 2025.mp4',
-    category: 'Motion Graphics & Animation',
-    type: 'local'
-  },
-  {
-    title: 'Ventura Id',
-    file: '(9) Ventura Id.mp4',
-    category: 'Brand Content & Segments',
-    type: 'local'
-  },
-  {
-    title: 'Kaven Edit',
-    file: '(10) Kaven Edit.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
-    title: 'Kaven Edit 2',
-    file: '(11) Kaven Edit.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
-    title: 'Kaven Edit 3',
-    file: '(12) Kaven Edit.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
-    title: 'Kaven Edit 4',
-    file: '(13) Kaven Edit.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
-    title: 'Kaven Edit 6',
-    file: '(15) Kaven Edit.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
-    title: 'Podcast',
-    id: 'r7RIEAfTHK4',
-    category: 'Long-Form Edits',
-    type: 'youtube'
-  },
-    {
-    title: 'Psycho AMV',
-    file: '(3) Psycho AMV.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-  {
-    title: 'Treasure AMV',
-    file: '(4) Treasure AMV.mp4',
-    category: 'Reels & Short-Form',
-    type: 'local'
-  },
-    {
-    title: 'Ventura Id',
-    file: '(16) Ventura Indonesia.mp4',
-    category: 'AI Edit (AI-Assisted & Generative Workflows)',
-    type: 'local'
-  },
-];
-
-let activeFilter = 'All';
-
-function getOrderNumber(item) {
-  const match = item.title.match(/^\((\d+)\)/);
-  return match ? parseInt(match[1], 10) : 999;
-}
-
-projectFiles.sort((a, b) => getOrderNumber(a) - getOrderNumber(b));
+let activeCategory = 'All';
+let activeBrand = 'All Brands';
+let allVideos = [];
 
 function renderFilterTabs() {
   filterTabs.innerHTML = '';
-  
-  CATEGORIES.forEach((category) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `filter-btn ${category === activeFilter ? 'active' : ''}`;
-    button.textContent = category;
-    button.addEventListener('click', () => {
-      activeFilter = category;
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (cat === activeCategory ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeCategory = cat;
       renderFilterTabs();
       renderGallery();
-    });
-    filterTabs.appendChild(button);
+    };
+    filterTabs.appendChild(btn);
   });
+
+  const brands = ['All Brands', ...new Set(allVideos.map(v => v.brandName).filter(Boolean))];
+  if (brands.length > 2) {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'filter-btn' + (activeBrand !== 'All Brands' ? ' active' : '');
+    trigger.innerHTML = `${activeBrand === 'All Brands' ? 'Brand: All' : activeBrand} <span style="margin-left:4px;font-size:10px;">▾</span>`;
+
+    let menu = document.getElementById('video-brand-menu');
+    if (!menu) {
+      menu = document.createElement('div');
+      menu.id = 'video-brand-menu';
+      menu.style.cssText = 'position:fixed;display:none;min-width:210px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:6px;box-shadow:0 12px 28px rgba(15,23,42,0.12);z-index:500;';
+      document.body.appendChild(menu);
+    }
+
+    const closeMenu = () => { menu.style.display = 'none'; };
+
+    trigger.onclick = (e) => {
+      e.stopPropagation();
+      const isOpen = menu.style.display === 'block';
+      if (isOpen) {
+        closeMenu();
+        return;
+      }
+      const rect = trigger.getBoundingClientRect();
+      menu.style.top = `${rect.bottom + 8}px`;
+      menu.style.left = `${Math.min(rect.left, window.innerWidth - 230)}px`;
+      menu.innerHTML = '';
+      brands.forEach(b => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        const selected = b === activeBrand;
+        opt.textContent = b === 'All Brands' ? 'All Brands' : b;
+        opt.style.cssText = `
+          display:block;width:100%;text-align:left;padding:8px 12px;border:none;border-radius:10px;
+          font-family:'Poppins',sans-serif;font-size:12px;font-weight:${selected ? '700' : '500'};
+          background:${selected ? '#eff6ff' : 'transparent'};color:${selected ? '#2563eb' : '#334155'};
+          cursor:pointer;transition:background 0.15s ease;
+        `;
+        opt.onmouseenter = () => { if (!selected) opt.style.background = '#f8fafc'; };
+        opt.onmouseleave = () => { if (!selected) opt.style.background = 'transparent'; };
+        opt.onclick = () => {
+          activeBrand = b;
+          closeMenu();
+          renderFilterTabs();
+          renderGallery();
+        };
+        menu.appendChild(opt);
+      });
+      menu.style.display = 'block';
+      setTimeout(() => document.addEventListener('click', closeMenu, { once: true }), 0);
+    };
+
+    filterTabs.appendChild(trigger);
+  }
 }
 
-function getFilteredItems() {
-  if (activeFilter === 'All') return projectFiles;
-  return projectFiles.filter(item => item.category === activeFilter);
-}
+async function renderGallery() {
+  const filtered = allVideos.filter(item => {
+    const catOk = activeCategory === 'All' || item.category === activeCategory;
+    const brandOk = activeBrand === 'All Brands' || item.brandName === activeBrand;
+    return catOk && brandOk;
+  });
 
-function renderGallery() {
-  const filtered = getFilteredItems();
-  
   container.innerHTML = '';
   counterElement.textContent = `${filtered.length} KARYA`;
-  
+
   if (!filtered.length) {
     emptyState.classList.add('active');
     return;
   }
-  
+
   emptyState.classList.remove('active');
-  
-  filtered.forEach((item, index) => {
+
+  for (let index = 0; index < filtered.length; index++) {
+    const item = filtered[index];
     const card = document.createElement('div');
     card.className = 'gal-item';
-    card.setAttribute('data-title', item.title);
+    const label = item.brandName ? `${item.title} — ${item.brandName}` : item.title;
+    const caption = [item.title, item.brandName, item.year, item.description].filter(Boolean).join(' • ');
+    card.setAttribute('data-title', label);
     card.style.animationDelay = `${index * 0.05}s`;
-    
-    if (item.type === 'youtube') {
+
+    if (item.type === 'youtube' && item.youtubeId) {
       const imgElement = document.createElement('img');
-      imgElement.src = `https://img.youtube.com/vi/${item.id}/maxresdefault.jpg`;
+      imgElement.src = `https://img.youtube.com/vi/${item.youtubeId}/maxresdefault.jpg`;
       imgElement.alt = item.title;
-      
+
       const playIcon = document.createElement('div');
       playIcon.className = 'play-icon yt-icon';
-      
-      card.onclick = () => openYouTube(item.id, item.title);
+
+      card.onclick = () => openYouTube(item.youtubeId, caption);
       card.appendChild(imgElement);
       card.appendChild(playIcon);
     } else {
-      const vidUrl = `${folderPath}${encodeURIComponent(item.file)}`;
+      const vidUrl = await resolveMediaSrc(item.src);
       const vidElement = document.createElement('video');
       vidElement.src = vidUrl;
       vidElement.muted = true;
       vidElement.loop = true;
       vidElement.playsInline = true;
       vidElement.preload = 'metadata';
-      
+
       vidElement.addEventListener('loadedmetadata', () => {
         if (vidElement.duration && !isNaN(vidElement.duration)) {
           vidElement.currentTime = vidElement.duration * 0.4;
         }
       });
-      
+
       card.onmouseenter = () => vidElement.play().catch(() => {});
       card.onmouseleave = () => {
         vidElement.pause();
@@ -196,85 +148,80 @@ function renderGallery() {
           vidElement.currentTime = vidElement.duration * 0.4;
         }
       };
-      
-      card.onclick = () => openLocalVideo(vidUrl, item.title);
-      
+
+      card.onclick = () => openLocalVideo(vidUrl, caption);
+
       const playIcon = document.createElement('div');
       playIcon.className = 'play-icon';
-      
+
       card.appendChild(vidElement);
       card.appendChild(playIcon);
     }
-    
+
     container.appendChild(card);
-  });
+  }
 }
 
 function openLocalVideo(src, title) {
   const lb = document.getElementById('lightbox');
   const video = document.getElementById('lb-video');
   const iframe = document.getElementById('lb-iframe');
-  
+
   iframe.style.display = 'none';
-  
   video.pause();
   video.currentTime = 0;
-  
   video.setAttribute('playsinline', '');
-  video.setAttribute('webkit-playsinline', '');
   video.muted = false;
   video.volume = 1.0;
   video.src = src;
   video.style.display = 'block';
-  
+
   document.getElementById('lb-caption').textContent = title;
   lb.classList.add('active');
-  
   video.load();
-  
-  setTimeout(() => {
-    video.play().catch(() => {});
-  }, 100);
+  setTimeout(() => video.play().catch(() => {}), 100);
 }
 
 function openYouTube(id, title) {
   const lb = document.getElementById('lightbox');
   const video = document.getElementById('lb-video');
   const iframe = document.getElementById('lb-iframe');
-  
+
   video.style.display = 'none';
   video.pause();
-  
   iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1`;
   iframe.style.display = 'block';
-  
+
   document.getElementById('lb-caption').textContent = title;
   lb.classList.add('active');
 }
 
 function closeLightbox(e) {
   if (e && e.target !== e.currentTarget) return;
-  
   const lb = document.getElementById('lightbox');
   const video = document.getElementById('lb-video');
   const iframe = document.getElementById('lb-iframe');
-  
+
   lb.classList.remove('active');
-  
   video.pause();
   video.src = '';
   iframe.src = '';
 }
 
 function goBackToMainContent() {
-  try {
-    sessionStorage.setItem('skipIntro', 'true');
-  } catch (e) {
-    console.warn('Session storage error:', e);
-  }
-  
-  window.location.assign('index.html?skipIntro=true#main-content');
+  try { sessionStorage.setItem('skipIntro', 'true'); } catch {}
+  window.location.assign('./?skipIntro=true#main-content');
 }
 
-renderFilterTabs();
-renderGallery();
+window.closeLightbox = closeLightbox;
+window.goBackToMainContent = goBackToMainContent;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (window.location.pathname.endsWith('.html')) {
+    window.history.replaceState({}, document.title, './video-motion');
+  }
+  const data = await getPortfolioData();
+  allVideos = data?.projects?.video || [];
+  renderFilterTabs();
+  renderGallery();
+});

@@ -1,0 +1,262 @@
+{
+  "site": {
+    "title": "Asyan Sharif Sa — Creative & Vibe Coding Portfolio",
+    "description": "Portfolio of Asyan Sharif Salman Atmadibrata — Motion Graphic Artist, Video Editor, Graphic Designer, and Vibe Coder.",
+    "author": "Asyan Sharif Salman Atmadibrata",
+    "brandName": "ASYAN SHARIF SA",
+    "copyright": "© 2026 ASYAN SHARIF SA."
+  },
+  "about": {
+    "badge": "AVAILABLE FOR WORK",
+    "locationTag": "Based in Bogor, Indonesia",
+    "heading": "Hello, I'm Asyan!",
+    "fullName": "Asyan Sharif Salman Atmadibrata",
+    "headline": "Multidisciplinary Creator • Motion, Video, Design & Vibe Coding",
+    "bio": "I am Asyan Sharif Salman Atmadibrata, a Graphic Designer, Video Editor, Motion Graphic artist, and Vibe Coder. As a self-taught creator, I adapt fast, turn ideas into polished visuals or interactive web experiences, and collaborate smoothly individually or in a team.",
+    "rolePills": [
+      "Motion Graphic Artist",
+      "Video Editor",
+      "Graphic Designer",
+      "Vibe Coder & UI/UX"
+    ],
+    "photo": "./assets/Photo.jpg",
+    "tools": [
+      { "name": "Adobe After Effects", "icon": "./components/about/Software Icon/Icon.svg" },
+      { "name": "Adobe Premiere Pro", "icon": "./components/about/Software Icon/Icon (2).svg" },
+      { "name": "Adobe Illustrator", "icon": "./components/about/Software Icon/Icon (3).svg" },
+      { "name": "Adobe Photoshop", "icon": "./components/about/Software Icon/Icon (4).svg" },
+      { "name": "Figma", "icon": "./components/about/Software Icon/Icon (5).svg" },
+      { "name": "DaVinci Resolve", "icon": "./components/about/Software Icon/Icon (6).svg" },
+      { "name": "Blender", "icon": "./components/about/Software Icon/Icon (7).svg" },
+      { "name": "VS Code", "icon": "./components/about/Software Icon/Icon (8).png" }
+    ]
+  },
+  "personalPhotos": [
+    { "id": "pp-1", "src": "./assets/Photo.jpg", "caption": "Studio Portrait", "tag": "Behind the Work" },
+    { "id": "pp-2", "src": "./assets/projects/Photographi/(2).JPG", "caption": "On-Site Event Coverage", "tag": "Fieldwork" },
+    { "id": "pp-3", "src": "./assets/projects/Photographi/(3).JPG", "caption": "Visual Storytelling", "tag": "Photography" },
+    { "id": "pp-4", "src": "./assets/projects/Photographi/(4).JPG", "caption": "Creative Direction", "tag": "Production" },
+    { "id": "pp-5", "src": "./assets/projects/Photographi/(5).JPG", "caption": "Post-Production Vibe", "tag": "Workflow" }
+  ],
+  "services": [
+    {
+      "title": "Motion Graphics & Lottie",
+      "icon": "fas fa-wand-magic-sparkles",
+      "accent": "blue",
+      "description": "Interactive Lottie web animations, title sequences, logo reveals, and clean 2D motion systems."
+    },
+    {
+      "title": "Video Editing & Reels",
+      "icon": "fas fa-film",
+      "accent": "pink",
+      "description": "High-retention short-form reels, event trailers, AMVs, and storytelling-driven post-production."
+    },
+    {
+      "title": "Videography & Production",
+      "icon": "fas fa-video",
+      "accent": "green",
+      "description": "On-set camera direction, event coverage, dynamic framing, and visual production from concept to wrap."
+    },
+    {
+      "title": "Photography & Imaging",
+      "icon": "fas fa-camera",
+      "accent": "teal",
+      "description": "Event documentation, candid portraits, editorial framing, and color-graded digital imaging."
+    },
+    {
+      "title": "Graphic Design & Brand",
+      "icon": "fas fa-palette",
+      "accent": "yellow",
+      "description": "Cohesive event branding, posters, social media feeds, backdrops, and campaign visual identities."
+    },
+    {
+      "title": "Vibe Coding & UI/UX",
+      "icon": "fas fa-code",
+      "accent": "purple",
+      "description": "Rapid AI-assisted web prototyping, custom interactive front-end builds, and Figma-to-web execution."
+    }
+  ],
+  "impact": [
+    { "metric": "25+", "label": "Brand & Event Visuals", "sub": "Posters, feeds, backdrops & identities" },
+    { "metric": "15+", "label": "Videos & Motion Edits", "sub": "Trailers, reels & Lottie animations" },
+    { "metric": "Finalist", "label": "UI/UX CrowdIT IBIK 2024", "sub": "Curhatkuy product design" },
+    { "metric": "1st Place", "label": "Kreasi Bangunan Kompra 2025", "sub": "Creative architecture & teamwork" }
+  ],
+  "companies": [
+    {
+      "id": "exp-osis",
+      "company": "OSIS SMAN 1 Ciomas",
+      "role": "Staff Divisi Kominfo",
+      "period": "2023 – 2025",
+      "type": "Organization",
+      "logo": "",
+      "description": "Handled visual branding, event posters, social media feeds, and motion graphics for school-wide events."
+    },
+    {
+      "id": "exp-aviso",
+      "company": "Aviso Journalist SMAN 1 Ciomas",
+      "role": "Creative & Media Member",
+      "period": "2023 – 2025",
+      "type": "Organization",
+      "logo": "",
+      "description": "Produced photography coverage, video documentation, and editorial visual assets for campus journalism."
+    },
+    {
+      "id": "exp-pramuka",
+      "company": "Pramuka SMAN 1 Ciomas",
+      "role": "Pradana Putra",
+      "period": "2025 – 2026",
+      "type": "Leadership",
+      "logo": "",
+      "description": "Led organizational operations, event execution, and team coordination across student activities."
+    },
+    {
+      "id": "brand-artwars",
+      "company": "Artwars Festival",
+      "role": "Lead Visual & Motion Designer",
+      "period": "2024 – 2025",
+      "type": "Client",
+      "logo": "",
+      "description": "Directed event logo, backdrop, promotional trailers, and social reels for Artwars Festival."
+    },
+    {
+      "id": "brand-kaven",
+      "company": "Kaven & Ventura",
+      "role": "Video Editor & Motion Freelance",
+      "period": "2025",
+      "type": "Freelance",
+      "logo": "",
+      "description": "Delivered AI-assisted edits, branded segments, and short-form social content."
+    },
+    {
+      "id": "edu-smancio",
+      "company": "SMAN 1 Ciomas",
+      "role": "High School Student",
+      "period": "2023 – 2026",
+      "type": "Education",
+      "logo": "",
+      "description": "Active across student media, visual design, and organizational leadership."
+    }
+  ],
+  "skills": {
+    "education": [
+      { "title": "SMAN 1 CIOMAS", "period": "2023 – 2026" }
+    ],
+    "achievements": [
+      "Finalist UI/UX CrowdIT IBIK 2024",
+      "Juara 1 Kreasi Bangunan Kompra 2025"
+    ],
+    "hardSkills": [
+      "Motion Graphic & LOTTIE",
+      "Graphic Design & UI/UX",
+      "Video Editing & Multimedia",
+      "Photography",
+      "Vibe Coding & Front-End Web"
+    ],
+    "softSkills": [
+      "Fast Learner",
+      "Logic Thinking",
+      "Problem Solving",
+      "Teamwork"
+    ]
+  },
+  "projects": {
+    "driveUrl": "https://drive.google.com/drive/folders/1bz0LVXLi-XN9jiM8w4etJ96QwU_SU7dp?usp=drive_link",
+    "graphic": [
+      { "title": "Logo ArtwarsFestival 2025", "src": "./assets/projects/Graphic Design/(1) Logo ArtwarsFestival 2025.png", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2025", "description": "Primary event identity and typography lockup for Artwars Festival 2025." },
+      { "title": "Desain Text ArtwarsFestival 2025", "src": "./assets/projects/Graphic Design/(2) Desain Text ArtwarsFestival 2025.png", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2025", "description": "Custom display lettering system for festival merchandise and banners." },
+      { "title": "Desain Text Smancio Competition 2025", "src": "./assets/projects/Graphic Design/(3) Desain Text Smancio competition 2025.png", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Competition title treatment for Smancio Competition 2025." },
+      { "title": "Poster Anca Temaram", "src": "./assets/projects/Graphic Design/(4) Poster Anca Temaram.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Editorial poster design with atmospheric typography." },
+      { "title": "Poster Swaratma v1", "src": "./assets/projects/Graphic Design/(5) Poster Swaratma v1.png", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "First key visual exploration for Swaratma." },
+      { "title": "Poster Swaratma v2", "src": "./assets/projects/Graphic Design/(6) Poster Swaratma v2.png", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Refined key visual poster for Swaratma." },
+      { "title": "Feeds", "src": "./assets/projects/Graphic Design/(7) Feeds.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Social media feed layout and grid campaign." },
+      { "title": "Backdrop Artwars Festival 2024", "src": "./assets/projects/Graphic Design/(8) Backdrop Artwars Festival 2024.jpg", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2024", "description": "Large-format stage backdrop for Artwars Festival 2024." },
+      { "title": "Backdrop Artwars Festival 2025", "src": "./assets/projects/Graphic Design/(9) Backdrop Artwars Festiva 2025.jpg", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2025", "description": "Main stage backdrop for Artwars Festival 2025." },
+      { "title": "Cover Book", "src": "./assets/projects/Graphic Design/(10) Cover book.jpg", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2024", "description": "Editorial book cover design." },
+      { "title": "Map Bcc", "src": "./assets/projects/Graphic Design/(11) Map Bcc.jpg", "brandId": "exp-pramuka", "brandName": "Pramuka SMAN 1 Ciomas", "year": "2025", "description": "Illustrated event venue map for participants." },
+      { "title": "Feeds Comingsoon Raimuna Ranting", "src": "./assets/projects/Graphic Design/(12) Feeds Comingsoon Raimuna Ranting.jpg", "brandId": "exp-pramuka", "brandName": "Pramuka SMAN 1 Ciomas", "year": "2025", "description": "Teaser social post for Raimuna Ranting." },
+      { "title": "Poster Coming soon Smancio Competition 2025", "src": "./assets/projects/Graphic Design/(13) Poster Coming soon Smancio Competition 2025.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Pre-launch announcement poster." },
+      { "title": "Backdrop Maulid Nabi", "src": "./assets/projects/Graphic Design/(15) Backdrop Maulid Nabi.png", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Commemorative event stage backdrop." },
+      { "title": "Banner Artwars Fest", "src": "./assets/projects/Graphic Design/(16) Banner Artwars Fest.png", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2025", "description": "Outdoor promotional banner." },
+      { "title": "Feeds Smancio Artvolution", "src": "./assets/projects/Graphic Design/(17) Feeds Smancio Artvolution.png", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Instagram feed series for Artvolution." },
+      { "title": "Feeds Organigram OSIS", "src": "./assets/projects/Graphic Design/(18) Feeds Organigram OSIS.png", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Organizational chart visual for OSIS." },
+      { "title": "Feeds Organigram Ketua Ekskul", "src": "./assets/projects/Graphic Design/(19) Feeds Organigram Ketua Ekskul.png", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Club leaders directory graphic." },
+      { "title": "Poster List Lomba Smancio Competition 2025", "src": "./assets/projects/Graphic Design/(20) Poster List Lomba Smancio Competition 2025.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Competition lineup information poster." },
+      { "title": "Frame SG Smancio Competition 2025", "src": "./assets/projects/Graphic Design/(21) Frame SG Smancio Competition 2025.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Instagram Story frame template." },
+      { "title": "Bracket List Smancio Competition 2025", "src": "./assets/projects/Graphic Design/(22) Barcket list Smancio Competition 2025.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Tournament bracket graphic." },
+      { "title": "Poster Coming Soon Smancio Competition 2024", "src": "./assets/projects/Graphic Design/(23) Poster Coming Soon Smancio Competition 2024.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "2024 competition teaser poster." },
+      { "title": "Frame SG Smancio Competition 2024", "src": "./assets/projects/Graphic Design/(24) Frame SG Smancio Competition 2024.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "2024 Story frame template." },
+      { "title": "Feeds Call To Action", "src": "./assets/projects/Graphic Design/(25) Feeds Call To Action.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Registration CTA carousel graphic." },
+      { "title": "Feeds Smancio Competition 2025", "src": "./assets/projects/Graphic Design/(26) Feeds Smancio Competition 2025.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Main Instagram feed announcement." },
+      { "title": "Feeds MPLS 2025", "src": "./assets/projects/Graphic Design/(27) Feeds MPLS 2025.jpg", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Orientation week social media visual." }
+    ],
+    "video": [
+      { "title": "Intro Vlog", "src": "./assets/projects/Video & Motion Graphic/(1) Intro Vlog.mp4", "category": "Motion Graphics & Animation", "type": "local", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2024", "description": "Animated vlog opener with 2D motion typography." },
+      { "title": "Logo Animasi MPLS", "src": "./assets/projects/Video & Motion Graphic/(2) Logo Animasi MPLS.mp4", "category": "Motion Graphics & Animation", "type": "local", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Smooth logo reveal animation for MPLS 2025." },
+      { "title": "Psycho AMV", "src": "./assets/projects/Video & Motion Graphic/(3) Psycho AMV.mp4", "category": "Reels & Short-Form", "type": "local", "brandId": "brand-kaven", "brandName": "Personal / Creative Edit", "year": "2024", "description": "Beat-synced short-form AMV with dynamic transitions." },
+      { "title": "Treasure AMV", "src": "./assets/projects/Video & Motion Graphic/(4) Treasure AMV.mp4", "category": "Reels & Short-Form", "type": "local", "brandId": "brand-kaven", "brandName": "Personal / Creative Edit", "year": "2024", "description": "High-energy rhythm edit and color grading." },
+      { "title": "Branding Content", "src": "./assets/projects/Video & Motion Graphic/(5) Branding Content.mp4", "category": "Brand Content & Segments", "type": "local", "brandId": "brand-kaven", "brandName": "Kaven & Ventura", "year": "2025", "description": "Promotional brand video segment." },
+      { "title": "Reels Coming soon Artwars Festival 2025", "src": "./assets/projects/Video & Motion Graphic/(6) Reels Coming soon Artwars Festival 2025.mp4", "category": "Motion Graphics & Animation", "type": "local", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2025", "description": "Vertical teaser reel for Artwars Festival 2025." },
+      { "title": "Trailer Artwars Festival 2025", "src": "./assets/projects/Video & Motion Graphic/(7) Trailer Artwars Festival 2025.mp4", "category": "Long-Form Edits", "type": "local", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2025", "description": "Official festival trailer combining event footage and motion graphics." },
+      { "title": "Twibbon MPLS 2025", "src": "./assets/projects/Video & Motion Graphic/(8) Twibbon Mpls 2025.mp4", "category": "Motion Graphics & Animation", "type": "local", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2025", "description": "Animated campaign frame for MPLS 2025." },
+      { "title": "Ventura Id", "src": "./assets/projects/Video & Motion Graphic/(9) Ventura Id.mp4", "category": "Brand Content & Segments", "type": "local", "brandId": "brand-kaven", "brandName": "Kaven & Ventura", "year": "2025", "description": "Brand storytelling reel for Ventura Id." },
+      { "title": "Kaven Edit #1", "src": "./assets/projects/Video & Motion Graphic/(10) Kaven Edit.mp4", "category": "AI Edit (AI-Assisted & Generative Workflows)", "type": "local", "brandId": "brand-kaven", "brandName": "Kaven & Ventura", "year": "2025", "description": "AI-assisted pacing, VFX, and generative workflow edit." }
+    ],
+    "photo": [
+      { "title": "Event Coverage 01", "src": "./assets/projects/Photographi/(2).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2024", "description": "Candid documentary photography." },
+      { "title": "Event Coverage 02", "src": "./assets/projects/Photographi/(3).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2024", "description": "Stage atmosphere and lighting." },
+      { "title": "Event Coverage 03", "src": "./assets/projects/Photographi/(4).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2024", "description": "Portrait & crowd storytelling." },
+      { "title": "Event Coverage 04", "src": "./assets/projects/Photographi/(5).JPG", "mediaType": "image", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "School event documentation." },
+      { "title": "Event Coverage 05", "src": "./assets/projects/Photographi/(6).JPG", "mediaType": "image", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Student activity highlights." },
+      { "title": "Event Coverage 06", "src": "./assets/projects/Photographi/(7).JPG", "mediaType": "image", "brandId": "exp-osis", "brandName": "OSIS SMAN 1 Ciomas", "year": "2024", "description": "Live stage capture." },
+      { "title": "Event Coverage 07", "src": "./assets/projects/Photographi/(8).JPG", "mediaType": "image", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2024", "description": "Festival performance coverage." },
+      { "title": "Event Coverage 08", "src": "./assets/projects/Photographi/(9).JPG", "mediaType": "image", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2024", "description": "Backstage & performer moment." },
+      { "title": "Event Coverage 09", "src": "./assets/projects/Photographi/(10).JPG", "mediaType": "image", "brandId": "exp-pramuka", "brandName": "Pramuka SMAN 1 Ciomas", "year": "2025", "description": "Outdoor scouting event coverage." },
+      { "title": "Event Coverage 10", "src": "./assets/projects/Photographi/(13).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2025", "description": "Editorial framing study." },
+      { "title": "Event Coverage 11", "src": "./assets/projects/Photographi/(14).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2025", "description": "Natural light portrait." },
+      { "title": "Event Coverage 12", "src": "./assets/projects/Photographi/(15).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2025", "description": "Action shot." },
+      { "title": "Event Coverage 13", "src": "./assets/projects/Photographi/(16).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2025", "description": "Wide event composition." },
+      { "title": "Event Coverage 14", "src": "./assets/projects/Photographi/(17).JPG", "mediaType": "image", "brandId": "exp-aviso", "brandName": "Aviso Journalist SMAN 1 Ciomas", "year": "2025", "description": "Closing ceremony moment." },
+      { "title": "Edited Photo 1", "src": "./assets/projects/Photographi/edited-photo.png", "mediaType": "image", "brandId": "brand-kaven", "brandName": "Personal / Creative Edit", "year": "2025", "description": "Color-graded digital imaging retouch." },
+      { "title": "Edited Photo 2", "src": "./assets/projects/Photographi/edited-photo (1).png", "mediaType": "image", "brandId": "brand-kaven", "brandName": "Personal / Creative Edit", "year": "2025", "description": "Composite & lighting enhancement." },
+      { "title": "Motion Reel Clip", "src": "./assets/projects/Photographi/(1).MOV", "mediaType": "video", "brandId": "brand-artwars", "brandName": "Artwars Festival", "year": "2025", "description": "Short handheld motion capture." }
+    ],
+    "code": [
+      {
+        "title": "Smart Vault",
+        "src": "./assets/projects/Code Project/SmartVault.png",
+        "url": "https://asyansharifsa2.github.io/Smart-Vault/",
+        "brandId": "brand-kaven",
+        "brandName": "Personal / Creative Edit",
+        "year": "2025",
+        "stack": "Vibe Coding • IoT • BLE Dashboard",
+        "description": "Smart Vault web interface connected to IoT hardware via Bluetooth Low Energy (BLE)."
+      },
+      {
+        "title": "Curhatkuy",
+        "src": "./assets/projects/Code Project/Curhatkuy.jpg",
+        "url": "https://www.figma.com/design/FtckYsM6LscxmrKIJAqqsp/Revan-Anjas-Pratama-s-team-library",
+        "brandId": "exp-osis",
+        "brandName": "CrowdIT IBIK 2024",
+        "year": "2024",
+        "stack": "UI/UX • Figma • Prototyping",
+        "description": "Mental wellness and anonymous sharing app UI/UX design finalist at CrowdIT IBIK 2024."
+      }
+    ]
+  },
+  "contact": {
+    "badge": "READY TO WORK",
+    "headline": "Let's Work Together!",
+    "description": "Need motion graphics, flat illustration designs, Lottie animations, or a vibe-coded web experience? Reach out anytime!",
+    "email": "asyansharifsa2@gmail.com",
+    "location": "Bogor, Indonesia",
+    "whatsapp": "https://wa.me/6282130117258",
+    "formspreeUrl": "https://formspree.io/f/mpqvzyry",
+    "socials": [
+      { "platform": "Instagram", "icon": "fab fa-instagram", "url": "https://www.instagram.com/asyan_sharif.s.a/", "colorClass": "pink-bg" },
+      { "platform": "LinkedIn", "icon": "fab fa-linkedin", "url": "https://www.linkedin.com/in/asyan-sharif-s-a-3493ab421", "colorClass": "blue-bg" },
+      { "platform": "GitHub", "icon": "fab fa-github", "url": "https://github.com/asyansharifsa2", "colorClass": "black-bg" },
+      { "platform": "Behance", "icon": "fab fa-behance", "url": "https://www.behance.net/asyansharifsa", "colorClass": "blue-bg" }
+    ]
+  }
+}

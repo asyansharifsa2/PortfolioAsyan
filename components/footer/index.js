@@ -1,15 +1,18 @@
+// components/footer/index.js
 import { loadComponent } from '../../js/shared/utils.js';
 
-export async function mountFooter(container) {
+export async function mountFooter(container, data) {
   if (!container) return;
 
-  // 1. Inject HTML
   await loadComponent(container, './components/footer/footer.html');
 
-  // 2. Load CSS
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = './components/footer/footer.css';
   document.head.appendChild(link);
+
+  const copyEl = container.querySelector('#footer-copyright');
+  if (copyEl && data?.site?.copyright) {
+    copyEl.textContent = data.site.copyright;
+  }
 }
- 

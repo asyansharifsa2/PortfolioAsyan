@@ -18,8 +18,13 @@
   --color-yellow: #f59e0b;
   --color-pink: #ec4899;
   --color-green: #10b981;
+  --color-purple: #7c3aed;
+  --color-ink: #111111;
   --color-gray: #f3f4f6;
   --color-dark-gray: #e5e7eb;
+  --border-flat: 2px solid #111111;
+  --shadow-flat-sm: 4px 4px 0px #111111;
+  --shadow-flat-md: 6px 6px 0px #111111;
   
   /* Dimensi & Shadow — DIKURANGI agar tidak terlalu tebal */
   --border-width: 2px;
@@ -263,4 +268,28 @@ button, input, textarea, select, label, .btn-flat, .flat-label {
 .about-enter-active {
   opacity: 1 !important;
   transform: translateX(0) !important;
+}
+
+/* === Accessibility & Reduced Motion (REC-08) === */
+@media (hover: none), (pointer: coarse) {
+  *, *::before, *::after, a, button, input, textarea, select, label {
+    cursor: auto !important;
+  }
+  #Circle {
+    display: none !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,45 +1,45 @@
-const folderPath = 'assets/projects/Photographi/';
+import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
+import { mountBrandFilterBar } from './shared/brand-filter.js';
+
 const container = document.getElementById('gallery-container');
 const counterElement = document.getElementById('karya-count');
 
-const projectFiles = [
-  "(1).MOV", "(2).JPG", "(3).JPG", "(4).JPG", "(5).JPG", 
-  "(6).JPG", "(7).JPG", "(8).JPG", "(9).JPG", "(10).JPG", 
-  "(13).JPG", "(14).JPG", "(15).JPG", "(16).JPG", "(17).JPG"
-];
+async function renderItems(items) {
+  container.innerHTML = '';
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const mediaUrl = await resolveMediaSrc(item.src);
+    if (!mediaUrl) continue;
 
-function getOrderNumber(filename) {
-  const match = filename.match(/^\((\d+)\)/);
-  return match ? parseInt(match[1]) : 999;
-}
+    const isVideo = item.mediaType === 'video' || /\.(mov|mp4|webm)$/i.test(item.src);
+    const label = item.brandName ? `${item.title} — ${item.brandName}` : item.title;
+    const caption = [item.title, item.brandName, item.year, item.description].filter(Boolean).join(' • ');
 
-projectFiles.sort((a, b) => getOrderNumber(a) - getOrderNumber(b));
-
-async function loadGallery() {
-  for (let i = 0; i < projectFiles.length; i++) {
-    const filename = projectFiles[i];
-    const isVideo = filename.toLowerCase().endsWith('.mov');
-    const mediaUrl = `${folderPath}${encodeURIComponent(filename)}`;
-    
     const card = document.createElement('div');
     card.className = 'gal-item';
-    card.setAttribute('data-title', filename);
-    card.style.animationDelay = `${(i * 0.05)}s`;
+    card.setAttribute('data-title', label || `Photo ${i + 1}`);
+    card.style.animationDelay = `${i * 0.04}s`;
 
     if (isVideo) {
       const vid = document.createElement('video');
-      vid.src = mediaUrl; vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.src = mediaUrl;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
       card.appendChild(vid);
-      card.onmouseenter = () => vid.play().catch(()=>{});
+      card.onmouseenter = () => vid.play().catch(() => {});
       card.onmouseleave = () => vid.pause();
-      card.onclick = () => openMedia(mediaUrl, filename, 'video');
+      card.onclick = () => openMedia(mediaUrl, caption, 'video');
     } else {
       const img = document.createElement('img');
       img.src = mediaUrl;
+      img.alt = item.title || 'Photography';
+      img.loading = 'lazy';
       card.appendChild(img);
-      card.onclick = () => openMedia(mediaUrl, filename, 'image');
+      card.onclick = () => openMedia(mediaUrl, caption, 'image');
     }
-    
+
     container.appendChild(card);
     counterElement.textContent = `${i + 1} KARYA`;
   }
@@ -49,14 +49,14 @@ function openMedia(src, title, type) {
   const lb = document.getElementById('lightbox');
   const img = document.getElementById('lb-img');
   const vid = document.getElementById('lb-video');
-  
+
   if (type === 'video') {
     img.style.display = 'none';
     vid.style.display = 'block';
     vid.src = src;
     vid.muted = false;
     vid.volume = 1.0;
-    vid.play().catch(e => console.log("Manual play required"));
+    vid.play().catch(() => {});
   } else {
     vid.style.display = 'none';
     vid.pause();
@@ -74,17 +74,19 @@ function closeLightbox(e) {
 }
 
 function goBackToMainContent() {
-  try { 
-    sessionStorage.setItem('skipIntro', 'true'); 
-  } catch(e) {
-    console.warn('Session storage error:', e);
-  }
-  
-  // HAPUS logika history.back()
-  // Paksa langsung ke URL agar main.js membaca status skipIntro dari awal
-  window.location.assign('index.html?skipIntro=true#main-content');
+  try { sessionStorage.setItem('skipIntro', 'true'); } catch {}
+  window.location.assign('./?skipIntro=true#main-content');
 }
-// Panggil fungsi ini agar galeri mulai dimuat saat file JS dieksekusi
-document.addEventListener('DOMContentLoaded', () => {
-  loadGallery();
+
+window.closeLightbox = closeLightbox;
+window.goBackToMainContent = goBackToMainContent;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (window.location.pathname.endsWith('.html')) {
+    window.history.replaceState({}, document.title, './photography');
+  }
+  const data = await getPortfolioData();
+  const items = data?.projects?.photo || [];
+  mountBrandFilterBar(container, items, renderItems);
+  await renderItems(items);
 });

@@ -1,110 +1,107 @@
 <section id="projects" class="projects-section">
-  <!-- SVG Luma Matte mask for wipe transition -->
- <svg style="display: none;" width="0" height="0">
-    <defs>
-      <mask id="lumaMaskWipe">
-        <rect width="100%" height="100%" fill="white"/>
-        <path fill="black" d="M 100,0 Q 80,-5 80,50 Q 80,105 100,100 L 100,100 L 100,0 Z"/>
-      </mask>
-    </defs>
-  </svg>
+  <div class="proj-header-row">
+    <div>
+      <span class="proj-eyebrow">SELECTED WORKS</span>
+      <h2 class="proj-section-title">My <span class="proj-accent">Works</span></h2>
+      <p class="proj-section-sub">Explore curated projects by discipline — click any card to view the full gallery &amp; filter by brand.</p>
+    </div>
 
-  <div class="proj-section-header">
-    <h2 class="proj-section-title">My <span class="proj-accent">Works</span></h2>
-    <p class="proj-section-sub">Click a category to see all works.</p>
-  </div>
-
-  <!-- Google Drive Button -->
-  <div class="proj-drive-container">
-    <a href="https://drive.google.com/drive/folders/1bz0LVXLi-XN9jiM8w4etJ96QwU_SU7dp?usp=drive_link" target="_blank" rel="noopener noreferrer" class="proj-drive-btn">
-      <svg class="proj-drive-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M10.8 3.5 2.1 18.5h7.1L17.9 3.5h-7.1Z" fill="#4285F4"/>
-        <path d="M21.2 3.5 10.8 3.5 18.2 18.5h9.7L21.2 3.5Z" fill="#34A853"/>
-        <path d="M3.5 18.5 10.8 28.5h17.8L21.3 18.5H3.5Z" fill="#FBBC05"/>
-        <path d="M10.8 3.5 17.9 18.5h9.7L21.2 3.5h-10.4Z" fill="#EA4335" opacity="0.9"/>
+    <a id="proj-drive-link" href="https://drive.google.com/drive/folders/1bz0LVXLi-XN9jiM8w4etJ96QwU_SU7dp?usp=drive_link" target="_blank" rel="noopener noreferrer" class="proj-drive-btn">
+      <svg class="proj-drive-icon" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+        <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
+        <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
+        <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
+        <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
+        <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
       </svg>
-      <span>Google Drive</span>
+      <span>Google Drive Archive</span>
     </a>
   </div>
 
   <div class="proj-categories-grid">
 
     <!-- 1. Graphic Design -->
-    <div class="proj-cat-card" data-category="graphic" id="proj-cat-graphic">
+    <article class="proj-cat-card" data-category="graphic" id="proj-cat-graphic" tabindex="0" role="button">
       <div class="proj-cat-preview">
-        <img
-          class="proj-cat-thumb"
-          src="./assets/projects/Graphic Design/(1) Logo ArtwarsFestival 2025.png"
-          alt="Graphic Design Preview"
-          loading="lazy"
-        />
+        <img class="proj-cat-thumb" src="./assets/projects/Graphic Design/(1) Logo ArtwarsFestival 2025.png" alt="Graphic Design Preview" loading="lazy" />
         <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-scrim"></div>
+        <div class="proj-cat-top">
+          <div class="proj-cat-pills">
+            <span class="proj-cat-num">01</span>
+            <span class="proj-cat-count" id="proj-count-graphic">26 Works</span>
+          </div>
+          <span class="proj-cat-arrow" aria-hidden="true">↗</span>
+        </div>
         <div class="proj-cat-content">
-          <span class="proj-cat-label">01</span>
           <h3 class="proj-cat-title">Graphic Design</h3>
-          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+          <p class="proj-cat-desc">Posters, logos, event branding &amp; social media feeds</p>
         </div>
       </div>
-    </div>
+    </article>
 
     <!-- 2. Video & Motion Graphic -->
-    <div class="proj-cat-card" data-category="video" id="proj-cat-video">
+    <article class="proj-cat-card" data-category="video" id="proj-cat-video" tabindex="0" role="button">
       <div class="proj-cat-preview proj-cat-video-preview">
-        <video
-          class="proj-cat-thumb proj-cat-video-thumb"
-          src="./assets/projects/Video & Motion Graphic/(1) Intro Vlog.mp4"
-          muted
-          loop
-          autoplay
-          playsinline
-          preload="metadata"
-        ></video>
+        <video class="proj-cat-thumb proj-cat-video-thumb" src="./assets/projects/Video & Motion Graphic/(1) Intro Vlog.mp4" muted loop autoplay playsinline preload="metadata"></video>
         <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-scrim"></div>
+        <div class="proj-cat-top">
+          <div class="proj-cat-pills">
+            <span class="proj-cat-num">02</span>
+            <span class="proj-cat-count" id="proj-count-video">10 Edits</span>
+          </div>
+          <span class="proj-cat-arrow" aria-hidden="true">↗</span>
+        </div>
         <div class="proj-cat-content">
-          <span class="proj-cat-label">02</span>
-          <h3 class="proj-cat-title">Video & Motion Graphic</h3>
-          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+          <h3 class="proj-cat-title">Video &amp; Motion Graphic</h3>
+          <p class="proj-cat-desc">Motion graphics, Lottie, event trailers &amp; AI-assisted edits</p>
         </div>
       </div>
-    </div>
+    </article>
 
     <!-- 3. Photography -->
-    <div class="proj-cat-card" data-category="photo" id="proj-cat-photo">
+    <article class="proj-cat-card" data-category="photo" id="proj-cat-photo" tabindex="0" role="button">
       <div class="proj-cat-preview">
-        <img
-          class="proj-cat-thumb"
-          src="./assets/projects/Photographi/(1).MOV"
-          alt="Photography Preview"
-          loading="lazy"
-        />
+        <img class="proj-cat-thumb" src="./assets/projects/Photographi/(2).JPG" alt="Photography Preview" loading="lazy" />
         <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-scrim"></div>
+        <div class="proj-cat-top">
+          <div class="proj-cat-pills">
+            <span class="proj-cat-num">03</span>
+            <span class="proj-cat-count" id="proj-count-photo">17 Captures</span>
+          </div>
+          <span class="proj-cat-arrow" aria-hidden="true">↗</span>
+        </div>
         <div class="proj-cat-content">
-          <span class="proj-cat-label">03</span>
           <h3 class="proj-cat-title">Photography</h3>
-          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+          <p class="proj-cat-desc">Event coverage, candid storytelling &amp; digital imaging</p>
         </div>
       </div>
-    </div>
+    </article>
 
-    <!-- 4. Code Project -->
-    <div class="proj-cat-card" data-category="code" id="proj-cat-code">
+    <!-- 4. Code & Vibe Coding -->
+    <article class="proj-cat-card" data-category="code" id="proj-cat-code" tabindex="0" role="button">
       <div class="proj-cat-preview proj-cat-code-preview">
         <div class="proj-code-container">
-          <img 
-            class="proj-cat-thumb proj-code-preview"
-            src="./assets/projects/Code Project/SmartVault.png"
-            alt="Code Project Preview"
-            loading="lazy"
-          />
+          <img class="proj-cat-thumb proj-code-preview" src="./assets/projects/Code Project/SmartVault.png" alt="Code Project Preview" loading="lazy" />
         </div>
         <div class="proj-cat-wipe-overlay"></div>
+        <div class="proj-cat-scrim"></div>
+        <div class="proj-cat-top">
+          <div class="proj-cat-pills">
+            <span class="proj-cat-num">04</span>
+            <span class="proj-cat-count" id="proj-count-code">2 Builds</span>
+          </div>
+          <span class="proj-cat-arrow" aria-hidden="true">↗</span>
+        </div>
         <div class="proj-cat-content">
-          <span class="proj-cat-label">04</span>
-          <h3 class="proj-cat-title">Code Project</h3>
-          <span class="proj-cat-wipe-text">Lihat Semua ↗</span>
+          <h3 class="proj-cat-title">Code &amp; Vibe Coding</h3>
+          <p class="proj-cat-desc">Interactive web apps, IoT BLE dashboards &amp; UI/UX prototypes</p>
         </div>
       </div>
-    </div>
+    </article>
 
   </div>
 </section>

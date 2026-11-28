@@ -1,0 +1,182 @@
+/* components/personal/personal.css — Natural Bento Grid (Clean Modern Flat) */
+
+.personal-section {
+  padding: 48px 0;
+  border-bottom: 1px dashed var(--color-dark-gray);
+}
+
+.pp-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.pp-eyebrow {
+  display: inline-block;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #db2777;
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pp-section-title {
+  font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: clamp(24px, 3.6vw, 34px);
+  line-height: 1.2;
+  color: var(--text-color);
+}
+
+.pp-serif {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-blue);
+  font-size: 1.12em;
+}
+
+.pp-section-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 360px;
+}
+
+/* Asymmetric Bento Grid */
+.pp-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 200px;
+  gap: 14px;
+}
+
+.bento-photo-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #f1f5f9;
+  background: #f8fafc;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  cursor: default;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.bento-photo-card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.bento-photo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.1);
+}
+
+.bento-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-photo-card:hover img {
+  transform: scale(1.05);
+}
+
+.bento-photo-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 14px 16px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.72), transparent);
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.bento-photo-caption {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bento-photo-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+/* Lightbox */
+.pp-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(6px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 9990;
+}
+
+.pp-lightbox.active {
+  display: flex;
+}
+
+.pp-lightbox img {
+  max-width: min(90vw, 900px);
+  max-height: 78vh;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.pp-lb-caption {
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.pp-lb-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 24px;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .pp-bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 170px;
+  }
+  .bento-photo-card:first-child {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .pp-bento-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 150px;
+  }
+}

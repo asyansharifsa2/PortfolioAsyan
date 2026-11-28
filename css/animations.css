@@ -68,7 +68,15 @@
 .skills-card,
 .stat-card,
 .contact-btn,
-.info-icon {
+.info-icon,
+.exp-company-card,
+.impact-card,
+.srv-card,
+.bento-photo-card,
+.about-cta-btn,
+.exp-strip-chip,
+.about-role-pill,
+.proj-drive-btn {
   position: relative;
   overflow: hidden;
 }
@@ -82,22 +90,30 @@
 .skills-card::after,
 .stat-card::after,
 .contact-btn::after,
-.info-icon::after {
+.info-icon::after,
+.exp-company-card::after,
+.impact-card::after,
+.srv-card::after,
+.bento-photo-card::after,
+.about-cta-btn::after,
+.exp-strip-chip::after,
+.about-role-pill::after,
+.proj-drive-btn::after {
   content: '';
   position: absolute;
   top: 0;
   left: -150%;
-  width: 50%;
+  width: 55%;
   height: 100%;
   background: linear-gradient(
-    to right,
+    115deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.5) 50%,
     rgba(255, 255, 255, 0) 100%
   );
-  transform: skewX(-25deg);
+  transform: skewX(-22deg);
   pointer-events: none;
-  z-index: 2;
+  z-index: 5;
 }
 
 .shine-hover:hover::after,
@@ -109,6 +125,196 @@
 .skills-card:hover::after,
 .stat-card:hover::after,
 .contact-btn:hover::after,
-.info-icon:hover::after {
-  animation: shine-sweep 0.6s ease-out forwards;
+.info-icon:hover::after,
+.exp-company-card:hover::after,
+.impact-card:hover::after,
+.srv-card:hover::after,
+.bento-photo-card:hover::after,
+.about-cta-btn:hover::after,
+.exp-strip-chip:hover::after,
+.about-role-pill:hover::after,
+.proj-drive-btn:hover::after {
+  animation: shine-sweep 0.85s ease-out forwards;
+}
+
+/* === UX ANIMATIONS UPGRADE (Glossy Hover + Progressive Blur + Scroll Progress) === */
+
+/* 1. Top Scroll Progress Bar (GPU scaleX, zero layout reflow) */
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #2563eb, #7c3aed, #ec4899, #f59e0b);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  z-index: 9995;
+  pointer-events: none;
+}
+
+/* 2. Progressive Blur-to-Sharp Reveal Fallback */
+.ux-blur-reveal {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translateY(28px) scale(0.985);
+  will-change: transform, opacity, filter;
+}
+
+.ux-blur-reveal.is-revealed {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0) scale(1);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 3. Unified Ease-Out Hover Lift */
+.proj-cat-card,
+.bento-photo-card,
+.exp-company-card,
+.impact-card,
+.srv-card,
+.about-cta-btn,
+.exp-strip-chip,
+.about-role-pill,
+.proj-drive-btn {
+  transition-timing-function: ease-out !important;
+}
+
+/* 4. Micro-interaction: Icon & Chip Spring Lift */
+.srv-card:hover .srv-icon-box {
+  transform: scale(1.1) rotate(-4deg);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.exp-company-card:hover .exp-logo-box {
+  transform: scale(1.06);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.exp-strip-chip {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.exp-strip-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.about-role-pill {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.about-role-pill:hover {
+  transform: translateY(-2px);
+  background: #dbeafe;
+}
+
+/* 5. Clean Elevated Navbar on Scroll (no heavy backdrop repaint lag) */
+.navbar-flat.navbar-scrolled {
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* 6. Cursor Hover Expand State */
+#Circle.cursor-hover {
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  background-color: rgba(37, 99, 235, 0.14);
+  border-width: 2px;
+  border-color: #2563eb;
+}
+
+/* === Editorial Grain, B&W & Mograph Noodle Lines (Flat Style) === */
+
+/* 1. Subtle Static Film Grain (zero scroll lag) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9992;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 2. Mograph SVG Noodle & Long Line Backdrop */
+.content-wrapper {
+  position: relative;
+}
+
+.content-wrapper > *:not(.mograph-noodle-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+.mograph-noodle-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.45;
+}
+
+.mograph-noodle-layer svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* 3. Flat Discipline Marquee Line */
+.flat-marquee-strip {
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 12px 0;
+  margin: 12px 0 8px;
+}
+
+.flat-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 28px;
+  animation: flatMarquee 28s linear infinite;
+  will-change: transform;
+}
+
+.flat-marquee-strip:hover .flat-marquee-track {
+  animation-play-state: paused;
+}
+
+.flat-marquee-item {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  white-space: nowrap;
+}
+
+.flat-marquee-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-blue);
+  display: inline-block;
+}
+
+@keyframes flatMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
 }

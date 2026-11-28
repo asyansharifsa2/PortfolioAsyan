@@ -1,44 +1,47 @@
+// components/contact/index.js
 import { loadComponent } from '../../js/shared/utils.js';
+import { escapeHtml } from '../../js/shared/store.js';
 import { mountContactForm } from './sub-components/contact-form/index.js';
 
-export async function mountContact(container) {
+export async function mountContact(container, data) {
   if (!container) return;
 
-  // 1. Inject HTML
   await loadComponent(container, './components/contact/contact.html');
 
-  // 2. Load CSS
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = './components/contact/contact.css';
   document.head.appendChild(link);
 
-  // 3. Mount Sub-Components (Contact Form)
+  const contact = data?.contact || {};
+  const badgeEl = container.querySelector('#contact-badge');
+  const headEl  = container.querySelector('#contact-headline');
+  const descEl  = container.querySelector('#contact-desc');
+  const emailEl = container.querySelector('#contact-email');
+  const locEl   = container.querySelector('#contact-location');
+  const socEl   = container.querySelector('#contact-socials');
+
+  if (badgeEl && contact.badge) badgeEl.textContent = contact.badge;
+  if (headEl && contact.headline) headEl.textContent = contact.headline;
+  if (descEl && contact.description) descEl.textContent = contact.description;
+  if (emailEl && contact.email) emailEl.textContent = contact.email;
+  if (locEl && contact.location) locEl.textContent = contact.location;
+
+  if (socEl && Array.isArray(contact.socials)) {
+    socEl.innerHTML = contact.socials.map(s => `
+      <a href="${escapeHtml(s.url)}"
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="${escapeHtml(s.platform)}"
+         title="${escapeHtml(s.platform)}"
+         class="social-icon-btn ${escapeHtml(s.colorClass || 'black-bg')}">
+        <i class="${escapeHtml(s.icon)}"></i>
+      </a>
+    `).join('');
+  }
+
   const formContainer = container.querySelector('#contact-form-container');
   if (formContainer) {
-    await mountContactForm(formContainer);
+    await mountContactForm(formContainer, contact);
   }
-
-  // 4. Setup Animations
-function _setupGSAP(container) {
-  const contactCard = container.querySelector('.contact-container-card');
-  
-  if (typeof gsap !== 'undefined') {
-    // 1. TAMBAHKAN BARIS INI UNTUK MENCEGAH ERROR
-    if (typeof ScrollTrigger !== 'undefined') {
-      gsap.registerPlugin(ScrollTrigger);
-    }
-
-    gsap.from(contactCard, {
-      y: 100,
-      opacity: 0,
-      duration: 1,
-      ease: 'bounce.out',
-      scrollTrigger: {
-        trigger: '.contact-section', // Bisa juga menggunakan container.querySelector('.contact-section') agar lebih akurat
-        start: 'top 80%'
-      }
-    });
-  }
-}
 }

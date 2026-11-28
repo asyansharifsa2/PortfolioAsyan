@@ -66,7 +66,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     try { sessionStorage.setItem('skipIntro', 'true'); } catch(e){}
   }
 
-  // --- C. Bersihkan Parameter URL dan Storage ---
+  // --- C. Bersihkan /index.html, Parameter URL, dan Storage ---
+  if (window.location.pathname.endsWith('/index.html')) {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.pathname = cleanUrl.pathname.replace(/\/index\.html$/, '/');
+    window.history.replaceState({}, document.title, cleanUrl.toString());
+  }
   if (paramSkip === 'true') {
     const url = new URL(window.location.href);
     url.searchParams.delete('skipIntro');

@@ -1,0 +1,10 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/graphic-design", "destination": "/Graphic-Design-Galery.html" },
+    { "source": "/video-motion", "destination": "/Video-&-Motion-Graphic-Galery.html" },
+    { "source": "/photography", "destination": "/Photography-Galery.html" },
+    { "source": "/web-projects", "destination": "/Web-Project.html" },
+    { "source": "/studio-asyan", "destination": "/studio-asyan.html" }
+  ]
+}

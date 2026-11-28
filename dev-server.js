@@ -20,10 +20,21 @@ const MIME_TYPES = {
 const server = http.createServer((req, res) => {
   console.log(`${req.method} ${req.url}`);
 
-  // Resolve file path
-  let filePath = '.' + req.url;
-  if (filePath === './') {
-    filePath = './index.html';
+  // Clean route aliases (matching vercel.json)
+  const CLEAN_ROUTES = {
+    '/': './index.html',
+    '/graphic-design': './Graphic-Design-Galery.html',
+    '/video-motion': './Video-&-Motion-Graphic-Galery.html',
+    '/photography': './Photography-Galery.html',
+    '/web-projects': './Web-Project.html',
+    '/studio-asyan': './studio-asyan.html'
+  };
+
+  // Resolve file path (strip query string & decode spaces)
+  const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
+  let filePath = CLEAN_ROUTES[cleanUrl] || ('.' + cleanUrl);
+  if (!fs.existsSync(filePath) && !path.extname(filePath) && fs.existsSync(filePath + '.html')) {
+    filePath = filePath + '.html';
   }
 
   const extname = String(path.extname(filePath)).toLowerCase();
