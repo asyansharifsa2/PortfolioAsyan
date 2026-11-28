@@ -410,6 +410,15 @@ async function renderWorks() {
   const items = state.projects[activeWorkTab] || [];
   const srcs = await Promise.all(items.map(i => resolveMediaSrc(i.src)));
 
+  const videoCats = [
+    'Motion Graphics & Animation',
+    'Brand Content & Segments',
+    'Long-Form Edits',
+    'Reels & Short-Form',
+    'AI Edit (AI-Assisted & Generative Workflows)'
+  ];
+  const companies = state.companies || [];
+
   list.innerHTML = items.map((item, idx) => {
     const resolved = srcs[idx];
     const isVideo = activeWorkTab === 'video' || item.mediaType === 'video' || /\.(mp4|mov|webm)$/i.test(item.src || '');
@@ -422,13 +431,25 @@ async function renderWorks() {
       thumbHtml = `<img class="item-thumb" src="${escapeHtml(resolved)}" alt="${escapeHtml(item.title)}" />`;
     }
 
+    const brandOptions = `<option value="">Personal</option>` + companies.map(c =>
+      `<option value="${escapeHtml(c.id)}" ${item.brandId === c.id ? 'selected' : ''}>${escapeHtml(c.company)}</option>`
+    ).join('');
+
+    const catSelectHtml = activeWorkTab === 'video'
+      ? `<select class="flat-input" onchange="updateWorkField(${idx}, 'category', this.value)" title="Video Category">
+          ${videoCats.map(cat => `<option value="${escapeHtml(cat)}" ${item.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+        </select>`
+      : '';
+
     return `
       <div class="item-card" data-drag-idx="${idx}">
         ${dragHeaderHtml('works', idx)}
         ${thumbHtml}
         <input type="text" class="flat-input" placeholder="Work title" value="${escapeHtml(item.title || '')}" oninput="updateWorkField(${idx}, 'title', this.value)" />
-        <div class="item-meta">${escapeHtml(item.brandName || 'Personal')} ${item.year ? `• ${escapeHtml(item.year)}` : ''}</div>
-        ${item.category ? `<div class="item-meta">${escapeHtml(item.category)}</div>` : ''}
+        <select class="flat-input" onchange="updateWorkBrand(${idx}, this)" title="Brand / Client">
+          ${brandOptions}
+        </select>
+        ${catSelectHtml}
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
           <input type="checkbox" ${item.showInPreview ? 'checked' : ''} onchange="toggleWorkPreview(${idx}, this.checked)" />
           Display on Home Card
@@ -447,6 +468,14 @@ window.updateWorkField = (idx, field, val) => {
   const item = state.projects[activeWorkTab]?.[idx];
   if (!item) return;
   item[field] = val;
+  markUnsaved();
+};
+
+window.updateWorkBrand = (idx, sel) => {
+  const item = state.projects[activeWorkTab]?.[idx];
+  if (!item) return;
+  item.brandId = sel.value;
+  item.brandName = sel.value ? sel.options[sel.selectedIndex].text : 'Personal';
   markUnsaved();
 };
 
