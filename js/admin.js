@@ -426,7 +426,7 @@ async function renderWorks() {
       <div class="item-card" data-drag-idx="${idx}">
         ${dragHeaderHtml('works', idx)}
         ${thumbHtml}
-        <div class="item-title">${escapeHtml(item.title || 'Untitled')}</div>
+        <input type="text" class="flat-input" placeholder="Work title" value="${escapeHtml(item.title || '')}" oninput="updateWorkField(${idx}, 'title', this.value)" />
         <div class="item-meta">${escapeHtml(item.brandName || 'Personal')} ${item.year ? `• ${escapeHtml(item.year)}` : ''}</div>
         ${item.category ? `<div class="item-meta">${escapeHtml(item.category)}</div>` : ''}
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
@@ -442,6 +442,13 @@ async function renderWorks() {
 
   attachDragReorder(list, () => state.projects[activeWorkTab], renderWorks);
 }
+
+window.updateWorkField = (idx, field, val) => {
+  const item = state.projects[activeWorkTab]?.[idx];
+  if (!item) return;
+  item[field] = val;
+  markUnsaved();
+};
 
 window.toggleWorkPreview = (idx, checked) => {
   const item = state.projects[activeWorkTab]?.[idx];
