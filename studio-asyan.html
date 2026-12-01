@@ -174,14 +174,11 @@
               </div>
               <div>
                 <label class="field-label">Category Type</label>
-                <select id="comp-type" class="flat-input">
-                  <option value="Company">Company</option>
-                  <option value="Client">Client</option>
-                  <option value="Organization">Organization</option>
-                  <option value="Freelance">Freelance</option>
-                  <option value="Leadership">Leadership</option>
-                  <option value="Education">Education</option>
-                </select>
+                <select id="comp-type" class="flat-input"></select>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                  <input type="text" id="new-comp-type" class="flat-input" placeholder="Add new category type (e.g. Agency)" />
+                  <button type="button" id="btn-add-comp-type" class="flat-btn white" style="white-space:nowrap;"><i class="fas fa-plus"></i> Add Type</button>
+                </div>
                 <label class="field-label">Brand Logo (Upload Image/SVG)</label>
                 <input type="file" id="comp-logo-file" accept="image/*" class="flat-input" />
                 <label class="field-label">Or Logo URL / Path</label>

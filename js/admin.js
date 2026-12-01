@@ -206,10 +206,14 @@ function initAuth() {
 async function bootAdmin() {
   state = structuredClone(await getPortfolioData(true));
   if (!Array.isArray(state.personalPhotos)) state.personalPhotos = [];
+  if (!Array.isArray(state.companyTypes)) {
+    state.companyTypes = ['Company', 'Client', 'Organization', 'Freelance', 'Leadership', 'Education'];
+  }
   setupTabs();
   populateOverview();
   renderToolsAdmin();
   renderPersonalPhotos();
+  populateCompanyTypes();
   renderCompanies();
   populateBrandSelect();
   renderWorks();
@@ -332,6 +336,17 @@ window.deletePersonalPhoto = (idx) => {
 };
 
 // ── TAB 3: COMPANIES & BRANDS ──
+function populateCompanyTypes(selectedVal = '') {
+  const sel = $('#comp-type');
+  if (!sel) return;
+  const types = [...new Set([...(state.companyTypes || []), ...((state.companies || []).map(c => c.type).filter(Boolean))])];
+  state.companyTypes = types;
+  sel.innerHTML = types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  if (selectedVal && types.includes(selectedVal)) {
+    sel.value = selectedVal;
+  }
+}
+
 function populateBrandSelect() {
   const sel = $('#work-brand-select');
   if (!sel) return;
@@ -368,7 +383,7 @@ window.editCompany = (idx) => {
   $('#comp-name').value = c.company || '';
   $('#comp-role').value = c.role || '';
   $('#comp-period').value = c.period || '';
-  $('#comp-type').value = c.type || 'Company';
+  populateCompanyTypes(c.type || 'Company');
   $('#comp-logo-url').value = c.logo || '';
   $('#comp-desc').value = c.description || '';
   $('#company-form-box').scrollIntoView({ behavior: 'smooth' });
@@ -689,6 +704,18 @@ function setupActions() {
   $('#btn-add-company').addEventListener('click', () => {
     clearCompanyForm();
     $('#comp-name').focus();
+  });
+
+  $('#btn-add-comp-type')?.addEventListener('click', () => {
+    const newType = $('#new-comp-type').value.trim();
+    if (!newType) return showToast('Enter a category type name!');
+    if (!state.companyTypes.includes(newType)) {
+      state.companyTypes.push(newType);
+    }
+    $('#new-comp-type').value = '';
+    populateCompanyTypes(newType);
+    markUnsaved();
+    showToast(`Added type "${newType}"!`);
   });
 
   $('#work-file').addEventListener('change', async (e) => {
