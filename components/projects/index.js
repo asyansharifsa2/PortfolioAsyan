@@ -56,7 +56,7 @@ export async function mountProjects(container, data) {
     p => p.mediaType !== 'video' && !/\.(mov|mp4|webm)$/i.test(p.src)
   );
 
-  _setInitialThumb(container, '#proj-cat-graphic .proj-cat-thumb', graphicFiles[0]?.src, graphicFiles[0]?.fitMode);
+  _setInitialThumb(container, '#proj-cat-graphic .proj-cat-thumb', graphicFiles[0]?.src, graphicFiles[0]?.fitMode, graphicFiles[0]?.imageScale);
   _setInitialThumb(container, '#proj-cat-photo .proj-cat-thumb', photoImageFiles[0]?.src);
   _setInitialThumb(container, '#proj-cat-video video', videoFiles[0]?.src);
   _setInitialThumb(container, '#proj-cat-code .proj-code-preview', codeFiles[0]?.src);
@@ -71,7 +71,7 @@ export async function mountProjects(container, data) {
   });
 }
 
-function _applyFitMode(el, fitMode) {
+function _applyFitMode(el, fitMode, imageScale = 100) {
   if (!el || el.tagName === 'VIDEO') return;
   if (fitMode === 'contain') {
     el.style.objectFit = 'contain';
@@ -80,15 +80,17 @@ function _applyFitMode(el, fitMode) {
     el.style.objectFit = '';
     el.style.padding = '';
   }
+  const scale = (imageScale || 100) / 100;
+  el.style.transform = scale !== 1 ? `scale(${scale})` : '';
 }
 
-function _setInitialThumb(container, selector, src, fitMode) {
+function _setInitialThumb(container, selector, src, fitMode, imageScale) {
   const el = container.querySelector(selector);
   if (!el || !src) return;
   el.onerror = () => {
     el.style.opacity = '0';
   };
-  _applyFitMode(el, fitMode);
+  _applyFitMode(el, fitMode, imageScale);
   el.src = src;
   if (el.tagName === 'VIDEO') {
     el.preload = 'auto';
@@ -122,7 +124,7 @@ function _setupSlideshows(container, lists) {
         mediaEl.load();
         mediaEl.play().catch(() => {});
       } else {
-        _applyFitMode(mediaEl, item.fitMode);
+        _applyFitMode(mediaEl, item.fitMode, item.imageScale);
         mediaEl.src = nextSrc;
       }
 

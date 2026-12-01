@@ -457,12 +457,14 @@ async function renderWorks() {
       : '';
 
     const graphicFrameHtml = activeWorkTab === 'graphic'
-      ? `<div style="display:flex;gap:6px;">
-          <select class="flat-input" onchange="updateWorkField(${idx}, 'frameSize', this.value)" title="Frame Size">
-            <option value="medium" ${(!item.frameSize || item.frameSize === 'medium') ? 'selected' : ''}>Frame: Medium (260px)</option>
-            <option value="small" ${item.frameSize === 'small' ? 'selected' : ''}>Frame: Small / Logo (180px)</option>
-            <option value="large" ${item.frameSize === 'large' ? 'selected' : ''}>Frame: Large (360px)</option>
-          </select>
+      ? `<div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#475569;">
+            <span>Image Scale</span>
+            <span id="scale-val-${idx}">${item.imageScale || 100}%</span>
+          </div>
+          <input type="range" min="40" max="160" step="5" value="${item.imageScale || 100}"
+            oninput="updateWorkScale(${idx}, this.value)"
+            style="width:100%;accent-color:#2563eb;cursor:pointer;" />
           <select class="flat-input" onchange="updateWorkField(${idx}, 'fitMode', this.value)" title="Image Fit">
             <option value="cover" ${(!item.fitMode || item.fitMode === 'cover') ? 'selected' : ''}>Fit: Cover</option>
             <option value="contain" ${item.fitMode === 'contain' ? 'selected' : ''}>Fit: Full Logo</option>
@@ -498,6 +500,15 @@ window.updateWorkField = (idx, field, val) => {
   const item = state.projects[activeWorkTab]?.[idx];
   if (!item) return;
   item[field] = val;
+  markUnsaved();
+};
+
+window.updateWorkScale = (idx, val) => {
+  const item = state.projects[activeWorkTab]?.[idx];
+  if (!item) return;
+  item.imageScale = Number(val);
+  const label = document.getElementById(`scale-val-${idx}`);
+  if (label) label.textContent = `${val}%`;
   markUnsaved();
 };
 
