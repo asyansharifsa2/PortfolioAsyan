@@ -1108,6 +1108,28 @@ function collectAllInputs() {
   state.contact.location = $('#adm-contact-location').value.trim();
   state.contact.whatsapp = $('#adm-contact-wa').value.trim();
   state.projects.driveUrl = $('#adm-drive-url').value.trim();
+
+  // Keep saved/published work arrays in the exact Brand-grouped order shown in Admin
+  const companies = state.companies || [];
+  ['graphic', 'video', 'photo', 'code'].forEach(tab => {
+    const list = state.projects?.[tab];
+    if (!Array.isArray(list)) return;
+    const groups = getBrandGroupsForWorks(list, companies);
+    const ordered = [];
+    groups.forEach(g => {
+      g.items.forEach(({ item }) => {
+        if (g.key === '__personal__') {
+          item.brandId = '';
+          item.brandName = 'Personal';
+        } else {
+          item.brandId = g.key;
+          item.brandName = g.company;
+        }
+        ordered.push(item);
+      });
+    });
+    state.projects[tab] = ordered;
+  });
 }
 
 // ── ACTIONS ──

@@ -1,5 +1,5 @@
 import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
-import { mountBrandFilterBar } from './shared/brand-filter.js';
+import { mountBrandFilterBar, sortItemsByBrandOrder } from './shared/brand-filter.js';
 import { layoutJustifiedGrid } from './shared/justified-grid.js';
 
 const container = document.getElementById('gallery-container');
@@ -97,7 +97,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.history.replaceState({}, document.title, './graphic-design');
   }
   const data = await getPortfolioData();
-  const items = data?.projects?.graphic || [];
-  mountBrandFilterBar(container, items, renderItems, data?.companies || []);
+  const companies = data?.companies || [];
+  const items = sortItemsByBrandOrder(data?.projects?.graphic || [], companies);
+  mountBrandFilterBar(container, items, renderItems, companies);
   await renderItems(items);
 });

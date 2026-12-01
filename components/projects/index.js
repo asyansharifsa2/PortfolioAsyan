@@ -1,6 +1,7 @@
 // components/projects/index.js
 import { loadComponent } from '../../js/shared/utils.js';
 import { resolveMediaSrc } from '../../js/shared/store.js';
+import { sortItemsByBrandOrder } from '../../js/shared/brand-filter.js';
 
 export async function mountProjects(container, data) {
   if (!container) return;
@@ -45,11 +46,12 @@ export async function mountProjects(container, data) {
     return resolved.filter(x => x.src);
   };
 
+  const companies = data?.companies || [];
   const [graphicFiles, videoFiles, photoFilesAll, codeFiles] = await Promise.all([
-    resolveList(projects.graphic || []),
-    resolveList((projects.video || []).filter(v => v.type !== 'youtube')),
-    resolveList(projects.photo || []),
-    resolveList(projects.code || [])
+    resolveList(sortItemsByBrandOrder(projects.graphic || [], companies)),
+    resolveList(sortItemsByBrandOrder((projects.video || []).filter(v => v.type !== 'youtube'), companies)),
+    resolveList(sortItemsByBrandOrder(projects.photo || [], companies)),
+    resolveList(sortItemsByBrandOrder(projects.code || [], companies))
   ]);
 
   const photoImageFiles = photoFilesAll.filter(

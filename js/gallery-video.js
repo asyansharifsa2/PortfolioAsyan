@@ -1,6 +1,6 @@
 import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
 import { layoutJustifiedGrid } from './shared/justified-grid.js';
-import { getOrderedBrandsForItems } from './shared/brand-filter.js';
+import { getOrderedBrandsForItems, sortItemsByBrandOrder } from './shared/brand-filter.js';
 
 const container = document.getElementById('gallery-container');
 const counterElement = document.getElementById('karya-count');
@@ -321,8 +321,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.history.replaceState({}, document.title, './video-motion');
   }
   const data = await getPortfolioData();
-  allVideos = data?.projects?.video || [];
   allCompanies = data?.companies || [];
+  allVideos = sortItemsByBrandOrder(data?.projects?.video || [], allCompanies);
   const customCats = Array.isArray(data?.projects?.videoCategories) && data.projects.videoCategories.length
     ? data.projects.videoCategories
     : DEFAULT_CATEGORIES;

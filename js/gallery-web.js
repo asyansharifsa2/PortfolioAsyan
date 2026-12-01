@@ -1,5 +1,6 @@
 import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
 import { layoutJustifiedGrid } from './shared/justified-grid.js';
+import { sortItemsByBrandOrder } from './shared/brand-filter.js';
 
 const container = document.getElementById('gallery-container');
 let currentLayoutItems = [];
@@ -15,7 +16,7 @@ function getImageRatio(url) {
 
 async function loadWebProjects() {
   const data = await getPortfolioData();
-  const projectFiles = data?.projects?.code || [];
+  const projectFiles = sortItemsByBrandOrder(data?.projects?.code || [], data?.companies || []);
   container.innerHTML = '';
   currentLayoutItems = [];
 

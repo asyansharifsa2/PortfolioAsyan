@@ -1,6 +1,30 @@
 // js/shared/brand-filter.js
 // Brand Filter Bar + Sub-Project Folder View (so selecting a Brand shows neat project folders first).
 
+export function sortItemsByBrandOrder(items = [], companies = []) {
+  if (!Array.isArray(items) || !items.length) return [];
+  const brandOrder = new Map(companies.map((c, idx) => [c.id, idx]));
+  const nameOrder = new Map(companies.map((c, idx) => [(c.company || '').trim().toLowerCase(), idx]));
+  const idToName = new Map(companies.map(c => [c.id, c.company]));
+
+  const getRank = (item) => {
+    if (item.brandId && brandOrder.has(item.brandId)) {
+      if (idToName.has(item.brandId)) item.brandName = idToName.get(item.brandId);
+      return brandOrder.get(item.brandId);
+    }
+    const nm = (item.brandName || '').trim().toLowerCase();
+    if (nm && nm !== 'personal' && nameOrder.has(nm)) {
+      return nameOrder.get(nm);
+    }
+    return companies.length;
+  };
+
+  return items
+    .map((item, idx) => ({ item, idx, rank: getRank(item) }))
+    .sort((a, b) => (a.rank - b.rank) || (a.idx - b.idx))
+    .map(entry => entry.item);
+}
+
 export function getOrderedBrandsForItems(items = [], companies = []) {
   const idToName = new Map(companies.map(c => [c.id, c.company]));
 
