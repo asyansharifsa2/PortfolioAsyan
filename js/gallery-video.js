@@ -33,30 +33,35 @@ let allVideos = [];
 
 function renderFilterTabs() {
   filterTabs.innerHTML = '';
-  CATEGORIES.forEach(cat => {
+
+  // 1. Focus on Brands as primary pills (matching Graphic & Photo galleries)
+  const brands = ['All Brands', ...new Set(allVideos.map(v => v.brandName).filter(Boolean))];
+  brands.forEach(brand => {
     const btn = document.createElement('button');
-    btn.className = 'filter-btn' + (cat === activeCategory ? ' active' : '');
-    btn.textContent = cat;
+    btn.className = 'filter-btn' + (brand === activeBrand ? ' active' : '');
+    btn.textContent = brand;
     btn.onclick = () => {
-      activeCategory = cat;
+      activeBrand = brand;
       renderFilterTabs();
       renderGallery();
     };
     filterTabs.appendChild(btn);
   });
 
-  const brands = ['All Brands', ...new Set(allVideos.map(v => v.brandName).filter(Boolean))];
-  if (brands.length > 2) {
+  // 2. Editing Style / Category as a clean dropdown pill on the far right
+  const cats = CATEGORIES.filter(c => c !== 'All');
+  if (cats.length > 0) {
     const trigger = document.createElement('button');
     trigger.type = 'button';
-    trigger.className = 'filter-btn' + (activeBrand !== 'All Brands' ? ' active' : '');
-    trigger.innerHTML = `${activeBrand === 'All Brands' ? 'Brand: All' : activeBrand} <span style="margin-left:4px;font-size:10px;">▾</span>`;
+    trigger.className = 'filter-btn' + (activeCategory !== 'All' ? ' active' : '');
+    trigger.style.marginLeft = 'auto';
+    trigger.innerHTML = `${activeCategory === 'All' ? 'Style: All' : activeCategory} <span style="margin-left:4px;font-size:10px;">▾</span>`;
 
-    let menu = document.getElementById('video-brand-menu');
+    let menu = document.getElementById('video-cat-menu');
     if (!menu) {
       menu = document.createElement('div');
-      menu.id = 'video-brand-menu';
-      menu.style.cssText = 'position:fixed;display:none;min-width:210px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:6px;box-shadow:0 12px 28px rgba(15,23,42,0.12);z-index:500;';
+      menu.id = 'video-cat-menu';
+      menu.style.cssText = 'position:fixed;display:none;min-width:240px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:6px;box-shadow:0 12px 28px rgba(15,23,42,0.12);z-index:500;';
       document.body.appendChild(menu);
     }
 
@@ -64,20 +69,19 @@ function renderFilterTabs() {
 
     trigger.onclick = (e) => {
       e.stopPropagation();
-      const isOpen = menu.style.display === 'block';
-      if (isOpen) {
+      if (menu.style.display === 'block') {
         closeMenu();
         return;
       }
       const rect = trigger.getBoundingClientRect();
       menu.style.top = `${rect.bottom + 8}px`;
-      menu.style.left = `${Math.min(rect.left, window.innerWidth - 230)}px`;
+      menu.style.left = `${Math.min(rect.left, window.innerWidth - 260)}px`;
       menu.innerHTML = '';
-      brands.forEach(b => {
+      CATEGORIES.forEach(cat => {
         const opt = document.createElement('button');
         opt.type = 'button';
-        const selected = b === activeBrand;
-        opt.textContent = b === 'All Brands' ? 'All Brands' : b;
+        const selected = cat === activeCategory;
+        opt.textContent = cat === 'All' ? 'All Styles' : cat;
         opt.style.cssText = `
           display:block;width:100%;text-align:left;padding:8px 12px;border:none;border-radius:10px;
           font-family:'Poppins',sans-serif;font-size:12px;font-weight:${selected ? '700' : '500'};
@@ -87,7 +91,7 @@ function renderFilterTabs() {
         opt.onmouseenter = () => { if (!selected) opt.style.background = '#f8fafc'; };
         opt.onmouseleave = () => { if (!selected) opt.style.background = 'transparent'; };
         opt.onclick = () => {
-          activeBrand = b;
+          activeCategory = cat;
           closeMenu();
           renderFilterTabs();
           renderGallery();
