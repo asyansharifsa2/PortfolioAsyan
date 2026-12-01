@@ -51,7 +51,7 @@ export function mountBrandFilterBar(containerEl, items, onFilterChange, companie
 
     if (brand === 'All Brands') {
       folderWrap.innerHTML = '';
-      containerEl.style.display = '';
+      containerEl.classList.remove('is-hidden-for-folders');
       onFilterChange(items);
       return;
     }
@@ -61,7 +61,7 @@ export function mountBrandFilterBar(containerEl, items, onFilterChange, companie
 
     if (!hasSubProjects) {
       folderWrap.innerHTML = '';
-      containerEl.style.display = '';
+      containerEl.classList.remove('is-hidden-for-folders');
       onFilterChange(brandItems);
       return;
     }
@@ -77,7 +77,8 @@ export function mountBrandFilterBar(containerEl, items, onFilterChange, companie
       groups.get(key).push(item);
     });
 
-    containerEl.style.display = 'none';
+    containerEl.innerHTML = '';
+    containerEl.classList.add('is-hidden-for-folders');
     const counter = document.getElementById('karya-count');
     if (counter) counter.textContent = `${groups.size} PROJECT`;
 
@@ -106,7 +107,7 @@ export function mountBrandFilterBar(containerEl, items, onFilterChange, companie
           </div>
         `;
         folderWrap.querySelector('#gal-folder-back').onclick = () => renderFolders(brand, brandItems);
-        containerEl.style.display = '';
+        containerEl.classList.remove('is-hidden-for-folders');
         onFilterChange(groupItems);
       };
       grid.appendChild(card);

@@ -197,6 +197,10 @@ body.gal-theme-web .gal-item img {
   display: block;
 }
 
+body .gal-grid.is-hidden-for-folders {
+  display: none !important;
+}
+
 /* === SUB-PROJECT FOLDER CARDS IN GALLERIES === */
 .gal-folder-grid {
   display: grid;

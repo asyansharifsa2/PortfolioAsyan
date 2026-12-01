@@ -133,7 +133,8 @@ async function renderGallery() {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(item);
     });
-    container.style.display = 'none';
+    container.innerHTML = '';
+    container.classList.add('is-hidden-for-folders');
     emptyState.classList.remove('active');
     counterElement.textContent = `${groups.size} PROJECT`;
     folderWrap.innerHTML = `<div class="gal-folder-grid" id="gal-folder-grid"></div>`;
@@ -177,7 +178,7 @@ async function renderGallery() {
     folderWrap.innerHTML = '';
   }
 
-  container.style.display = '';
+  container.classList.remove('is-hidden-for-folders');
   container.innerHTML = '';
   currentLayoutItems = [];
   counterElement.textContent = `${itemsToRender.length} KARYA`;
