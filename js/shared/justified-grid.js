@@ -4,7 +4,26 @@
 // - Zero cropping & zero white bars
 // - Balanced row breaks so no row ever shrinks too small
 
-export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 310, gap = 16 } = {}) {
+const _observedContainers = new WeakMap();
+
+export function layoutJustifiedGrid(container, itemsMeta, opts = {}) {
+  const { targetHeight = 310, gap = 16 } = opts;
+  if (!container || !itemsMeta.length) return;
+
+  // Auto-relayout if container width changes after CSS/fonts/scrollbar settle
+  _observedContainers.set(container, { itemsMeta, opts });
+  if (!container._justifiedRO && typeof ResizeObserver !== 'undefined') {
+    container._justifiedRO = new ResizeObserver(() => {
+      const latest = _observedContainers.get(container);
+      if (latest) _computeRows(container, latest.itemsMeta, latest.opts);
+    });
+    container._justifiedRO.observe(container);
+  }
+
+  requestAnimationFrame(() => _computeRows(container, itemsMeta, { targetHeight, gap }));
+}
+
+function _computeRows(container, itemsMeta, { targetHeight = 310, gap = 16 } = {}) {
   if (!container || !itemsMeta.length) return;
 
   const containerStyle = window.getComputedStyle(container);
