@@ -36,6 +36,13 @@ async function renderItems(items) {
       img.src = mediaUrl;
       img.alt = item.title || 'Photography';
       img.loading = 'lazy';
+      img.onload = () => {
+        if (img.naturalHeight > img.naturalWidth * 1.25) {
+          card.classList.add('span-tall');
+        } else if (img.naturalWidth > img.naturalHeight * 1.65) {
+          card.classList.add('span-wide');
+        }
+      };
       card.appendChild(img);
       card.onclick = () => openMedia(mediaUrl, caption, 'image');
     }

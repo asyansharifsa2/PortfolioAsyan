@@ -27,8 +27,12 @@ async function renderItems(items) {
       validCount++;
       counterElement.textContent = `${validCount} KARYA`;
 
+      const aspectRatio = size.width / size.height;
       const card = document.createElement('div');
       card.className = 'gal-item';
+      if (aspectRatio >= 1.65) card.classList.add('span-wide');
+      else if (aspectRatio <= 0.78) card.classList.add('span-tall');
+
       const label = item.brandName ? `${item.title} — ${item.brandName}` : item.title;
       card.setAttribute('data-title', label || `Design ${i + 1}`);
       card.style.animationDelay = `${i * 0.03}s`;
@@ -41,10 +45,6 @@ async function renderItems(items) {
       if (item.fitMode === 'contain' || scale !== 1) {
         imgElement.style.objectFit = item.fitMode === 'contain' ? 'contain' : 'cover';
         imgElement.style.background = item.fitMode === 'contain' ? '#ffffff' : '';
-      }
-      if (item.fitMode === 'contain') {
-        card.style.aspectRatio = '4 / 3';
-        imgElement.style.height = '100%';
       }
       if (scale !== 1) {
         imgElement.style.setProperty('--img-scale', String(scale));
