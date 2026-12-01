@@ -41,6 +41,8 @@ export async function mountMainContent(container) {
     mountFooter(footerSlot, data)
   ]);
 
-  // Initialize Lenis + GSAP ScrollTrigger after DOM is mounted
-  setTimeout(() => initScrollChoreography(), 80);
+  // Only start animations once #main-content is actually visible (otherwise PortoTitle triggers it on intro exit)
+  if (!container.classList.contains('hidden')) {
+    setTimeout(() => initScrollChoreography(), 80);
+  }
 }

@@ -1,7 +1,11 @@
 // js/shared/motion.js
 // High-craft 60fps GSAP animations: Hero stagger, ScrollTrigger reveals, 3D micro-tilt, & noodle draw.
 
+let _motionInitialized = false;
+
 export function initScrollChoreography() {
+  if (_motionInitialized) return;
+  _motionInitialized = true;
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   _setupScrollProgressAndNavbar();

@@ -13,6 +13,7 @@
 
 import { state  } from '../../../js/shared/state.js';
 import { FRAMES } from '../../../js/shared/frames.js';
+import { initScrollChoreography } from '../../../js/shared/motion.js';
 
 /**
  * @param {object} opts
@@ -301,8 +302,9 @@ export function createPortoTitleModule({ container, hitbox, hint, circle, introS
       // 4. Enable scroll
       document.body.classList.add('scrolling-enabled');
 
-      // 5. Scroll reveal
+      // 5. Scroll reveal + GSAP Hero & Scroll Choreography
       _initScrollReveal();
+      setTimeout(() => initScrollChoreography(), 120);
 
       // 6. Slide out wipe overlay after a short pause
       const wipe = document.getElementById('transition-wipe');
