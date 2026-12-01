@@ -16,7 +16,7 @@ function getImageRatio(url) {
 
 async function loadWebProjects() {
   const data = await getPortfolioData();
-  const projectFiles = sortItemsByBrandOrder(data?.projects?.code || [], data?.companies || []);
+  const projectFiles = sortItemsByBrandOrder(data?.projects?.code || [], data?.companies || [], data?.projects?.galleryBrandOrder || []);
   container.innerHTML = '';
   currentLayoutItems = [];
 

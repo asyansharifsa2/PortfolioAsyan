@@ -98,7 +98,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const data = await getPortfolioData();
   const companies = data?.companies || [];
-  const items = sortItemsByBrandOrder(data?.projects?.graphic || [], companies);
-  mountBrandFilterBar(container, items, renderItems, companies);
+  const brandOrder = data?.projects?.galleryBrandOrder || [];
+  const items = sortItemsByBrandOrder(data?.projects?.graphic || [], companies, brandOrder);
+  mountBrandFilterBar(container, items, renderItems, companies, brandOrder);
   await renderItems(items);
 });

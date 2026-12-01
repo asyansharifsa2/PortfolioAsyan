@@ -311,12 +311,17 @@
           <div id="works-brand-toolbar" class="works-toolbar flat-box p-20 mb-20">
             <div class="works-toolbar-top">
               <div>
-                <h3 style="margin-bottom:2px;">Works Grouped by Brand Order</h3>
-                <p class="muted-p" style="font-size:12px;">Urutan brand mengikuti tab <strong>Companies / Experience</strong>. Drag &amp; drop di dalam brand untuk mengurutkan karya, atau tarik ke brand lain untuk memindahkan.</p>
+                <h3 style="margin-bottom:2px;">Works Grouped by Gallery Brand Order</h3>
+                <p class="muted-p" style="font-size:12px;">Urutkan Brand mana yang tampil duluan di Galeri (pakai <strong>↑ / ↓</strong> atau drag header Brand). Drag &amp; drop kartu untuk mengurutkan karya di dalam brand.</p>
               </div>
-              <button type="button" id="btn-sort-works-by-brand" class="flat-btn blue" title="Rapikan urutan array karya sesuai urutan Brand di Experience">
-                <i class="fas fa-layer-group"></i> Rapikan Urutan Sesuai Brand
-              </button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btn-reset-brand-order" class="flat-btn white" title="Reset urutan Brand Galeri mengikuti urutan tab Companies / Experience">
+                  <i class="fas fa-rotate-left"></i> Ikuti Urutan Experience
+                </button>
+                <button type="button" id="btn-sort-works-by-brand" class="flat-btn blue" title="Rapikan urutan array karya sesuai urutan Brand di atas">
+                  <i class="fas fa-layer-group"></i> Rapikan Urutan Karya
+                </button>
+              </div>
             </div>
             <div id="works-brand-filter-pills" class="brand-filter-pills"></div>
           </div>

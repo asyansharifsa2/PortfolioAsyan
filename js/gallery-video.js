@@ -33,12 +33,13 @@ let activeBrand = 'All Brands';
 let activeFolder = null;
 let allVideos = [];
 let allCompanies = [];
+let galleryBrandOrder = [];
 
 function renderFilterTabs() {
   filterTabs.innerHTML = '';
 
-  // 1. Focus on Brands as primary pills ordered by Experience drag-and-drop order
-  const brands = getOrderedBrandsForItems(allVideos, allCompanies);
+  // 1. Focus on Brands as primary pills ordered by Gallery Brand Order (or Experience order)
+  const brands = getOrderedBrandsForItems(allVideos, allCompanies, galleryBrandOrder);
   brands.forEach(brand => {
     const btn = document.createElement('button');
     btn.className = 'filter-btn' + (brand === activeBrand ? ' active' : '');
@@ -322,7 +323,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const data = await getPortfolioData();
   allCompanies = data?.companies || [];
-  allVideos = sortItemsByBrandOrder(data?.projects?.video || [], allCompanies);
+  galleryBrandOrder = data?.projects?.galleryBrandOrder || [];
+  allVideos = sortItemsByBrandOrder(data?.projects?.video || [], allCompanies, galleryBrandOrder);
   const customCats = Array.isArray(data?.projects?.videoCategories) && data.projects.videoCategories.length
     ? data.projects.videoCategories
     : DEFAULT_CATEGORIES;

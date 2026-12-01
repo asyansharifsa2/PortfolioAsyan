@@ -1,22 +1,50 @@
 // js/shared/brand-filter.js
 // Brand Filter Bar + Sub-Project Folder View (so selecting a Brand shows neat project folders first).
 
-export function sortItemsByBrandOrder(items = [], companies = []) {
+export function getEffectiveBrandOrderKeys(companies = [], galleryBrandOrder = []) {
+  const validIds = new Set(companies.map(c => c.id));
+  const seen = new Set();
+  const ordered = [];
+
+  (Array.isArray(galleryBrandOrder) ? galleryBrandOrder : []).forEach(key => {
+    if ((key === '__personal__' || validIds.has(key)) && !seen.has(key)) {
+      seen.add(key);
+      ordered.push(key);
+    }
+  });
+
+  companies.forEach(c => {
+    if (c.id && !seen.has(c.id)) {
+      seen.add(c.id);
+      ordered.push(c.id);
+    }
+  });
+
+  if (!seen.has('__personal__')) {
+    ordered.push('__personal__');
+  }
+
+  return ordered;
+}
+
+export function sortItemsByBrandOrder(items = [], companies = [], galleryBrandOrder = []) {
   if (!Array.isArray(items) || !items.length) return [];
-  const brandOrder = new Map(companies.map((c, idx) => [c.id, idx]));
-  const nameOrder = new Map(companies.map((c, idx) => [(c.company || '').trim().toLowerCase(), idx]));
+  const effectiveKeys = getEffectiveBrandOrderKeys(companies, galleryBrandOrder);
+  const keyRank = new Map(effectiveKeys.map((k, idx) => [k, idx]));
   const idToName = new Map(companies.map(c => [c.id, c.company]));
+  const nameToId = new Map(companies.map(c => [(c.company || '').trim().toLowerCase(), c.id]));
 
   const getRank = (item) => {
-    if (item.brandId && brandOrder.has(item.brandId)) {
+    if (item.brandId && keyRank.has(item.brandId)) {
       if (idToName.has(item.brandId)) item.brandName = idToName.get(item.brandId);
-      return brandOrder.get(item.brandId);
+      return keyRank.get(item.brandId);
     }
     const nm = (item.brandName || '').trim().toLowerCase();
-    if (nm && nm !== 'personal' && nameOrder.has(nm)) {
-      return nameOrder.get(nm);
+    if (nm && nm !== 'personal' && nameToId.has(nm)) {
+      const matchedId = nameToId.get(nm);
+      return keyRank.has(matchedId) ? keyRank.get(matchedId) : effectiveKeys.length;
     }
-    return companies.length;
+    return keyRank.has('__personal__') ? keyRank.get('__personal__') : effectiveKeys.length;
   };
 
   return items
@@ -25,7 +53,7 @@ export function sortItemsByBrandOrder(items = [], companies = []) {
     .map(entry => entry.item);
 }
 
-export function getOrderedBrandsForItems(items = [], companies = []) {
+export function getOrderedBrandsForItems(items = [], companies = [], galleryBrandOrder = []) {
   const idToName = new Map(companies.map(c => [c.id, c.company]));
 
   // Sync each item's displayed brand name with the latest name from Experience/Companies
@@ -35,19 +63,20 @@ export function getOrderedBrandsForItems(items = [], companies = []) {
     }
   });
 
-  const presentNames = new Set(items.map(i => i.brandName).filter(Boolean));
-  const orderedFromCompanies = companies
-    .map(c => c.company)
-    .filter(name => presentNames.has(name));
+  const presentNames = new Set(items.map(i => i.brandName || 'Personal').filter(Boolean));
+  const effectiveKeys = getEffectiveBrandOrderKeys(companies, galleryBrandOrder);
+  const orderedNames = effectiveKeys
+    .map(k => (k === '__personal__' ? 'Personal' : idToName.get(k)))
+    .filter(name => name && presentNames.has(name));
 
-  const remaining = [...presentNames].filter(name => !orderedFromCompanies.includes(name));
-  return ['All Brands', ...new Set([...orderedFromCompanies, ...remaining])];
+  const remaining = [...presentNames].filter(name => !orderedNames.includes(name));
+  return ['All Brands', ...new Set([...orderedNames, ...remaining])];
 }
 
-export function mountBrandFilterBar(containerEl, items, onFilterChange, companies = []) {
+export function mountBrandFilterBar(containerEl, items, onFilterChange, companies = [], galleryBrandOrder = []) {
   if (!containerEl || !Array.isArray(items) || items.length === 0) return;
 
-  const brands = getOrderedBrandsForItems(items, companies);
+  const brands = getOrderedBrandsForItems(items, companies, galleryBrandOrder);
   if (brands.length <= 2) return;
 
   let bar = document.getElementById('brand-filter-bar');

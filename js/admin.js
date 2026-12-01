@@ -590,20 +590,51 @@ function resolveWorkBrandKey(item, companies) {
   return '__personal__';
 }
 
+function getEffectiveGalleryBrandOrder() {
+  const companies = state.companies || [];
+  const validIds = new Set(companies.map(c => c.id));
+  const saved = Array.isArray(state.projects?.galleryBrandOrder) ? state.projects.galleryBrandOrder : [];
+  const seen = new Set();
+  const ordered = [];
+
+  saved.forEach(key => {
+    if ((key === '__personal__' || validIds.has(key)) && !seen.has(key)) {
+      seen.add(key);
+      ordered.push(key);
+    }
+  });
+  companies.forEach(c => {
+    if (c.id && !seen.has(c.id)) {
+      seen.add(c.id);
+      ordered.push(c.id);
+    }
+  });
+  if (!seen.has('__personal__')) ordered.push('__personal__');
+  return ordered;
+}
+
 function getBrandGroupsForWorks(items, companies) {
-  const groups = companies.map((c, orderIdx) => ({
-    key: c.id,
-    company: c.company || 'Unnamed Brand',
-    logo: c.logo || '',
-    orderNum: orderIdx + 1,
-    items: []
-  }));
-  groups.push({
-    key: '__personal__',
-    company: 'Personal',
-    logo: '',
-    orderNum: companies.length + 1,
-    items: []
+  const companyMap = new Map(companies.map(c => [c.id, c]));
+  const orderedKeys = getEffectiveGalleryBrandOrder();
+
+  const groups = orderedKeys.map((key, orderIdx) => {
+    if (key === '__personal__') {
+      return {
+        key: '__personal__',
+        company: 'Personal',
+        logo: '',
+        orderNum: orderIdx + 1,
+        items: []
+      };
+    }
+    const c = companyMap.get(key) || {};
+    return {
+      key,
+      company: c.company || 'Unnamed Brand',
+      logo: c.logo || '',
+      orderNum: orderIdx + 1,
+      items: []
+    };
   });
 
   const groupMap = new Map(groups.map(g => [g.key, g]));
@@ -614,6 +645,25 @@ function getBrandGroupsForWorks(items, companies) {
   });
 
   return groups;
+}
+
+window.moveGalleryBrand = (brandKey, dir) => {
+  const order = getEffectiveGalleryBrandOrder();
+  const idx = order.indexOf(brandKey);
+  const target = idx + dir;
+  if (idx < 0 || target < 0 || target >= order.length) return;
+  [order[idx], order[target]] = [order[target], order[idx]];
+  state.projects.galleryBrandOrder = order;
+  markUnsaved();
+  renderWorks();
+};
+
+function resetGalleryBrandOrder() {
+  const companies = state.companies || [];
+  state.projects.galleryBrandOrder = [...companies.map(c => c.id), '__personal__'];
+  markUnsaved();
+  renderWorks();
+  showToast('Urutan Brand Galeri di-reset mengikuti urutan Experience!');
 }
 
 function renderWorksBrandToolbar(groups, totalCount) {
@@ -701,24 +751,49 @@ function sortWorksByBrandOrder(showNotify = true) {
 
 function attachWorksGroupedDrag(container) {
   if (!container) return;
+  let dragType = null; // 'card' | 'brand'
   let dragFromGlobalIdx = null;
   let dragFromBrandKey = null;
+  let dragBrandOrderKey = null;
 
   const cards = container.querySelectorAll('.item-card[data-global-idx]');
   const groupBoxes = container.querySelectorAll('.brand-group-box[data-brand-key]');
+  const groupHeaders = container.querySelectorAll('.brand-group-header[data-brand-key]');
 
   const clearDragHighlights = () => {
     container.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
     container.querySelectorAll('.drag-over-group').forEach(x => x.classList.remove('drag-over-group'));
   };
 
+  groupHeaders.forEach(header => {
+    header.setAttribute('draggable', 'true');
+    header.addEventListener('dragstart', (e) => {
+      if (['BUTTON', 'I'].includes(e.target.tagName) && e.target.closest('button')) {
+        e.preventDefault();
+        return;
+      }
+      dragType = 'brand';
+      dragBrandOrderKey = header.dataset.brandKey;
+      header.closest('.brand-group-box')?.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    header.addEventListener('dragend', () => {
+      header.closest('.brand-group-box')?.classList.remove('is-dragging');
+      clearDragHighlights();
+      dragType = null;
+      dragBrandOrderKey = null;
+    });
+  });
+
   cards.forEach(card => {
     card.setAttribute('draggable', 'true');
     card.addEventListener('dragstart', (e) => {
+      e.stopPropagation();
       if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
         e.preventDefault();
         return;
       }
+      dragType = 'card';
       dragFromGlobalIdx = Number(card.dataset.globalIdx);
       dragFromBrandKey = card.dataset.brandKey;
       card.classList.add('is-dragging');
@@ -728,11 +803,13 @@ function attachWorksGroupedDrag(container) {
     card.addEventListener('dragend', () => {
       card.classList.remove('is-dragging');
       clearDragHighlights();
+      dragType = null;
       dragFromGlobalIdx = null;
       dragFromBrandKey = null;
     });
 
     card.addEventListener('dragover', (e) => {
+      if (dragType !== 'card') return;
       e.preventDefault();
       e.stopPropagation();
       card.classList.add('drag-over');
@@ -743,6 +820,7 @@ function attachWorksGroupedDrag(container) {
     });
 
     card.addEventListener('drop', (e) => {
+      if (dragType !== 'card') return;
       e.preventDefault();
       e.stopPropagation();
       clearDragHighlights();
@@ -798,7 +876,7 @@ function attachWorksGroupedDrag(container) {
 
   groupBoxes.forEach(box => {
     box.addEventListener('dragover', (e) => {
-      if (dragFromGlobalIdx === null) return;
+      if (dragType !== 'card' && dragType !== 'brand') return;
       e.preventDefault();
       box.classList.add('drag-over-group');
     });
@@ -810,12 +888,30 @@ function attachWorksGroupedDrag(container) {
     });
 
     box.addEventListener('drop', (e) => {
-      if (dragFromGlobalIdx === null) return;
       e.preventDefault();
       clearDragHighlights();
 
       const toBrandKey = box.dataset.brandKey;
-      if (!toBrandKey || toBrandKey === dragFromBrandKey) return;
+      if (!toBrandKey) return;
+
+      if (dragType === 'brand') {
+        if (!dragBrandOrderKey || dragBrandOrderKey === toBrandKey) return;
+        const order = getEffectiveGalleryBrandOrder();
+        const fromIdx = order.indexOf(dragBrandOrderKey);
+        const toIdx = order.indexOf(toBrandKey);
+        if (fromIdx < 0 || toIdx < 0) return;
+        const [moved] = order.splice(fromIdx, 1);
+        order.splice(toIdx, 0, moved);
+        state.projects.galleryBrandOrder = order;
+        dragType = null;
+        dragBrandOrderKey = null;
+        markUnsaved();
+        renderWorks();
+        showToast('Urutan Brand Galeri diperbarui!');
+        return;
+      }
+
+      if (dragType !== 'card' || dragFromGlobalIdx === null || toBrandKey === dragFromBrandKey) return;
 
       const list = state.projects[activeWorkTab] || [];
       const companies = state.companies || [];
@@ -942,13 +1038,18 @@ async function renderWorks() {
 
     return `
       <div class="brand-group-box" data-brand-key="${escapeHtml(group.key)}">
-        <div class="brand-group-header" onclick="toggleWorkBrandCollapse('${escapeHtml(group.key)}')">
+        <div class="brand-group-header" data-brand-key="${escapeHtml(group.key)}" onclick="toggleWorkBrandCollapse('${escapeHtml(group.key)}')">
           <div class="brand-group-title-wrap">
+            <i class="fas fa-grip-vertical" style="color:#94a3b8;font-size:12px;cursor:grab;" title="Drag untuk ubah urutan Brand di Galeri"></i>
             <span class="brand-group-order">#${group.orderNum}</span>
             ${logoHtml}
             <span class="brand-group-name">${escapeHtml(group.company)}</span>
           </div>
           <div class="brand-group-meta">
+            <span class="move-btns" onclick="event.stopPropagation()">
+              <button type="button" class="move-btn" onclick="moveGalleryBrand('${escapeHtml(group.key)}', -1)" title="Naikkan urutan Brand ini di Galeri">↑</button>
+              <button type="button" class="move-btn" onclick="moveGalleryBrand('${escapeHtml(group.key)}', 1)" title="Turunkan urutan Brand ini di Galeri">↓</button>
+            </span>
             <span class="brand-group-count">${group.items.length} Works</span>
             <i class="fas fa-chevron-${isCollapsed ? 'down' : 'up'}" style="color:#64748b;font-size:12px;"></i>
           </div>
@@ -1329,6 +1430,10 @@ function setupActions() {
   });
 
   $('#work-brand-select')?.addEventListener('change', populateSubProjectSelect);
+
+  $('#btn-reset-brand-order')?.addEventListener('click', () => {
+    resetGalleryBrandOrder();
+  });
 
   $('#btn-sort-works-by-brand')?.addEventListener('click', () => {
     sortWorksByBrandOrder(true);

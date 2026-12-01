@@ -47,11 +47,12 @@ export async function mountProjects(container, data) {
   };
 
   const companies = data?.companies || [];
+  const brandOrder = projects?.galleryBrandOrder || [];
   const [graphicFiles, videoFiles, photoFilesAll, codeFiles] = await Promise.all([
-    resolveList(sortItemsByBrandOrder(projects.graphic || [], companies)),
-    resolveList(sortItemsByBrandOrder((projects.video || []).filter(v => v.type !== 'youtube'), companies)),
-    resolveList(sortItemsByBrandOrder(projects.photo || [], companies)),
-    resolveList(sortItemsByBrandOrder(projects.code || [], companies))
+    resolveList(sortItemsByBrandOrder(projects.graphic || [], companies, brandOrder)),
+    resolveList(sortItemsByBrandOrder((projects.video || []).filter(v => v.type !== 'youtube'), companies, brandOrder)),
+    resolveList(sortItemsByBrandOrder(projects.photo || [], companies, brandOrder)),
+    resolveList(sortItemsByBrandOrder(projects.code || [], companies, brandOrder))
   ]);
 
   const photoImageFiles = photoFilesAll.filter(

@@ -122,7 +122,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const data = await getPortfolioData();
   const companies = data?.companies || [];
-  const items = sortItemsByBrandOrder(data?.projects?.photo || [], companies);
-  mountBrandFilterBar(container, items, renderItems, companies);
+  const brandOrder = data?.projects?.galleryBrandOrder || [];
+  const items = sortItemsByBrandOrder(data?.projects?.photo || [], companies, brandOrder);
+  mountBrandFilterBar(container, items, renderItems, companies, brandOrder);
   await renderItems(items);
 });
