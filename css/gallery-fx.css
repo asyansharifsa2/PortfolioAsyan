@@ -156,9 +156,11 @@ body.gal-theme-web .gal-item:hover {
   }
 }
 
-/* === JUSTIFIED FULL-WIDTH GALLERY (Graphic & Photo: 100% Fit, Zero Crop, Zero White Bars) === */
+/* === JUSTIFIED FULL-WIDTH GALLERY (All 4 Galleries: 100% Fit, Zero Crop, Full Width) === */
 body.gal-theme-graphic .gal-grid,
-body.gal-theme-photo .gal-grid {
+body.gal-theme-photo .gal-grid,
+body.gal-theme-video .gal-grid,
+body.gal-theme-web .gal-grid {
   display: flex !important;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -170,73 +172,27 @@ body.gal-theme-photo .gal-grid {
 }
 
 body.gal-theme-graphic .gal-item,
-body.gal-theme-photo .gal-item {
+body.gal-theme-photo .gal-item,
+body.gal-theme-video .gal-item,
+body.gal-theme-web .gal-item {
   display: block !important;
   flex: none !important;
   margin-bottom: 0;
   background: #ffffff;
 }
 
+body.gal-theme-video .gal-item {
+  background: #0f172a;
+}
+
 body.gal-theme-graphic .gal-item img,
 body.gal-theme-photo .gal-item img,
-body.gal-theme-photo .gal-item video {
+body.gal-theme-photo .gal-item video,
+body.gal-theme-video .gal-item video,
+body.gal-theme-video .gal-item img,
+body.gal-theme-web .gal-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-/* B. Video & Motion + Web Projects -> Full-Width Uniform CSS Grid */
-body.gal-theme-video .gal-grid,
-body.gal-theme-web .gal-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
-  padding: 24px 32px !important;
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  align-items: start;
-}
-
-body.gal-theme-video .gal-item {
-  width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 16 / 10;
-  background: #0f172a;
-}
-
-body.gal-theme-video .gal-item video,
-body.gal-theme-video .gal-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain !important;
-  background: #0f172a;
-}
-
-body.gal-theme-web .gal-item {
-  width: 100% !important;
-  height: auto !important;
-  background: #ffffff;
-}
-
-body.gal-theme-web .gal-item img {
-  aspect-ratio: 16 / 10;
-  object-fit: contain !important;
-  background: #f8fafc;
-}
-
-@media (max-width: 720px) {
-  body.gal-theme-graphic .gal-grid,
-  body.gal-theme-photo .gal-grid,
-  body.gal-theme-video .gal-grid,
-  body.gal-theme-web .gal-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    padding: 18px 16px !important;
-    gap: 14px;
-  }
-  body.gal-theme-graphic .gal-item.span-wide,
-  body.gal-theme-photo .gal-item.span-wide {
-    grid-column: span 1;
-  }
 }

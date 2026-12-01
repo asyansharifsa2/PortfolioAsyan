@@ -1,9 +1,21 @@
 import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
+import { layoutJustifiedGrid } from './shared/justified-grid.js';
 
 const container = document.getElementById('gallery-container');
 const counterElement = document.getElementById('karya-count');
 const filterTabs = document.getElementById('filter-tabs');
 const emptyState = document.getElementById('empty-state');
+let currentLayoutItems = [];
+
+function getVideoRatio(url) {
+  return new Promise((resolve) => {
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => resolve(v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 16 / 9);
+    v.onerror = () => resolve(16 / 9);
+    v.src = url;
+  });
+}
 
 const CATEGORIES = [
   'All',
@@ -97,6 +109,7 @@ async function renderGallery() {
   });
 
   container.innerHTML = '';
+  currentLayoutItems = [];
   counterElement.textContent = `${filtered.length} KARYA`;
 
   if (!filtered.length) {
@@ -106,8 +119,18 @@ async function renderGallery() {
 
   emptyState.classList.remove('active');
 
-  for (let index = 0; index < filtered.length; index++) {
-    const item = filtered[index];
+  const prepared = await Promise.all(
+    filtered.map(async (item) => {
+      if (item.type === 'youtube' && item.youtubeId) {
+        return { item, vidUrl: null, ratio: 16 / 9 };
+      }
+      const vidUrl = await resolveMediaSrc(item.src);
+      const ratio = vidUrl ? await getVideoRatio(vidUrl) : 16 / 9;
+      return { item, vidUrl, ratio };
+    })
+  );
+
+  prepared.forEach(({ item, vidUrl, ratio }, index) => {
     const card = document.createElement('div');
     card.className = 'gal-item';
     const label = item.brandName ? `${item.title} — ${item.brandName}` : item.title;
@@ -127,7 +150,6 @@ async function renderGallery() {
       card.appendChild(imgElement);
       card.appendChild(playIcon);
     } else {
-      const vidUrl = await resolveMediaSrc(item.src);
       const vidElement = document.createElement('video');
       vidElement.src = vidUrl;
       vidElement.muted = true;
@@ -159,8 +181,15 @@ async function renderGallery() {
     }
 
     container.appendChild(card);
-  }
+    currentLayoutItems.push({ el: card, ratio });
+  });
+
+  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 310, gap: 16 });
 }
+
+window.addEventListener('resize', () => {
+  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 310, gap: 16 });
+});
 
 function openLocalVideo(src, title) {
   const lb = document.getElementById('lightbox');
