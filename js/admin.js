@@ -378,6 +378,42 @@ async function renderCompanies() {
 }
 
 let tempCompPhotos = [];
+let tempSubProjects = [];
+
+async function renderSubProjectsPreview() {
+  const wrap = $('#comp-subproj-list');
+  if (!wrap) return;
+  const covers = await Promise.all(tempSubProjects.map(sp => resolveMediaSrc(sp.cover)));
+  wrap.innerHTML = tempSubProjects.map((sp, idx) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        ${covers[idx] ? `<img src="${escapeHtml(covers[idx])}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />` : ''}
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:700;color:#0f172a;">${escapeHtml(sp.title)} ${sp.year ? `<span style="color:#64748b;font-weight:500;">(${escapeHtml(sp.year)})</span>` : ''}</div>
+          <div style="font-size:11.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sp.role || '')}${sp.role && sp.description ? ' • ' : ''}${escapeHtml(sp.description || '')}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button type="button" class="move-btn" onclick="moveSubProj(${idx}, -1)">↑</button>
+        <button type="button" class="move-btn" onclick="moveSubProj(${idx}, 1)">↓</button>
+        <button type="button" class="flat-btn pink" style="padding:4px 8px;font-size:11px;" onclick="removeSubProj(${idx})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.moveSubProj = (idx, dir) => {
+  const target = idx + dir;
+  if (target < 0 || target >= tempSubProjects.length) return;
+  const [m] = tempSubProjects.splice(idx, 1);
+  tempSubProjects.splice(target, 0, m);
+  renderSubProjectsPreview();
+};
+
+window.removeSubProj = (idx) => {
+  tempSubProjects.splice(idx, 1);
+  renderSubProjectsPreview();
+};
 
 async function renderCompPhotosPreview() {
   const wrap = $('#comp-photos-preview');
@@ -416,7 +452,9 @@ window.editCompany = (idx) => {
   $('#comp-bg-opacity').value = op;
   $('#comp-bg-opacity-val').textContent = `${op}%`;
   tempCompPhotos = [...(c.photos || [])];
+  tempSubProjects = structuredClone(c.subProjects || []);
   renderCompPhotosPreview();
+  renderSubProjectsPreview();
   $('#company-form-box').scrollIntoView({ behavior: 'smooth' });
 };
 
@@ -447,7 +485,9 @@ function clearCompanyForm() {
   $('#comp-photos-file').value = '';
   $('#comp-desc').value = '';
   tempCompPhotos = [];
+  tempSubProjects = [];
   renderCompPhotosPreview();
+  renderSubProjectsPreview();
 }
 
 // ── TAB 4: WORKS ──
@@ -769,6 +809,36 @@ function setupActions() {
     showToast(`${files.length} photo(s) added!`);
   });
 
+  $('#subproj-cover-file')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $('#subproj-cover-url').value = await uploadMedia(file, 'subproj');
+    showToast('Sub-project cover ready!');
+  });
+
+  $('#btn-add-subproj')?.addEventListener('click', () => {
+    const title = $('#subproj-title').value.trim();
+    if (!title) return showToast('Enter sub-project name!');
+    tempSubProjects.push({
+      id: `sp-${Date.now()}`,
+      title,
+      role: $('#subproj-role').value.trim(),
+      year: $('#subproj-year').value.trim(),
+      link: $('#subproj-link').value.trim(),
+      cover: $('#subproj-cover-url').value.trim(),
+      description: $('#subproj-desc').value.trim()
+    });
+    $('#subproj-title').value = '';
+    $('#subproj-role').value = '';
+    $('#subproj-year').value = '';
+    $('#subproj-link').value = '';
+    $('#subproj-cover-url').value = '';
+    $('#subproj-cover-file').value = '';
+    $('#subproj-desc').value = '';
+    renderSubProjectsPreview();
+    showToast('Sub-project added! Click Save Entry to keep.');
+  });
+
   $('#btn-save-company').addEventListener('click', () => {
     const idx = parseInt($('#comp-edit-index').value, 10);
     const entry = {
@@ -789,7 +859,8 @@ function setupActions() {
       bgPhoto: $('#comp-bg-photo-url').value.trim(),
       bgPhotoOpacity: Number($('#comp-bg-opacity').value || 30),
       description: $('#comp-desc').value.trim(),
-      photos: [...tempCompPhotos]
+      photos: [...tempCompPhotos],
+      subProjects: structuredClone(tempSubProjects)
     };
     if (!entry.company || !entry.role) return showToast('Name and role are required!');
     if (idx >= 0) state.companies[idx] = entry;

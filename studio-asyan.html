@@ -214,7 +214,26 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <input type="file" id="comp-photos-file" accept="image/*" multiple class="flat-input" style="flex:1;" />
             </div>
-            <div id="comp-photos-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"></div>
+            <div id="comp-photos-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+
+            <div style="border:1px dashed #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc;margin-bottom:10px;">
+              <label class="field-label" style="margin-top:0;">Sub-Projects / Project Turunan (e.g. Smancio Competition, MPLS)</label>
+              <div class="grid-2" style="gap:8px;">
+                <input type="text" id="subproj-title" class="flat-input" placeholder="Sub-Project Name (e.g. Smancio Competition 2025)" />
+                <input type="text" id="subproj-role" class="flat-input" placeholder="Your Role (e.g. Lead Visual Designer)" />
+                <input type="text" id="subproj-year" class="flat-input" placeholder="Year / Period (e.g. 2025)" />
+                <input type="url" id="subproj-link" class="flat-input" placeholder="Optional Link (https://...)" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <input type="file" id="subproj-cover-file" accept="image/*" class="flat-input" style="flex:1;" />
+                <input type="text" id="subproj-cover-url" class="flat-input" placeholder="Cover Image URL/Path (optional)" style="flex:1;" />
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+                <input type="text" id="subproj-desc" class="flat-input" placeholder="Short description of this sub-project..." style="flex:1;" />
+                <button type="button" id="btn-add-subproj" class="flat-btn blue" style="white-space:nowrap;"><i class="fas fa-plus"></i> Add Sub-Project</button>
+              </div>
+              <div id="comp-subproj-list" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
+            </div>
             <div style="display:flex;gap:10px;margin-top:12px;">
               <button id="btn-save-company" class="flat-btn green"><i class="fas fa-check"></i> Save Entry</button>
               <button id="btn-cancel-company" class="flat-btn white">Clear</button>

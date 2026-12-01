@@ -86,6 +86,10 @@ export async function mountExperience(container, data) {
       ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(item.company)} logo" loading="lazy" />`
       : `<div class="exp-logo-fallback" style="background:${color};">${escapeHtml(getInitials(item.company))}</div>`;
     const related = getRelatedProjects(data?.projects, item);
+    const subCount = (item.subProjects || []).length;
+    const countParts = [];
+    if (subCount > 0) countParts.push(`${subCount} ${subCount === 1 ? 'Sub-Project' : 'Sub-Projects'}`);
+    countParts.push(`${related.length} ${related.length === 1 ? 'Work' : 'Works'}`);
     const shortSummary = item.summary || item.description || '';
 
     return `
@@ -102,7 +106,7 @@ export async function mountExperience(container, data) {
         ${shortSummary ? `<p class="exp-desc">${escapeHtml(shortSummary)}</p>` : ''}
         <div class="exp-card-footer">
           <span>View Details ↗</span>
-          <span class="exp-card-counts">${related.length} ${related.length === 1 ? 'Project' : 'Projects'}</span>
+          <span class="exp-card-counts">${countParts.join(' • ')}</span>
         </div>
       </article>
     `;
@@ -156,6 +160,28 @@ export async function mountExperience(container, data) {
       `
       : '';
 
+    const subProjs = item.subProjects || [];
+    const resolvedSubCovers = await Promise.all(subProjs.map(sp => resolveMediaSrc(sp.cover)));
+    const subProjectsHtml = subProjs.length
+      ? `
+        <div class="exp-modal-section-title">Projects &amp; Initiatives (${subProjs.length})</div>
+        <div class="exp-subproj-grid">
+          ${subProjs.map((sp, sIdx) => `
+            <div class="exp-subproj-card">
+              ${resolvedSubCovers[sIdx] ? `<img class="exp-subproj-cover" src="${escapeHtml(resolvedSubCovers[sIdx])}" alt="${escapeHtml(sp.title)}" loading="lazy" />` : ''}
+              <div class="exp-subproj-head">
+                <span class="exp-subproj-title">${escapeHtml(sp.title)}</span>
+                ${sp.year ? `<span class="exp-subproj-year">${escapeHtml(sp.year)}</span>` : ''}
+              </div>
+              ${sp.role ? `<div class="exp-subproj-role">${escapeHtml(sp.role)}</div>` : ''}
+              ${sp.description ? `<p class="exp-subproj-desc">${escapeHtml(sp.description)}</p>` : ''}
+              ${sp.link ? `<a href="${escapeHtml(sp.link)}" target="_blank" rel="noopener noreferrer" class="exp-subproj-link">Open Project ↗</a>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `
+      : '';
+
     const collageHtml = related.length
       ? `
         <div class="exp-modal-section-title">Related Projects Collage (${related.length})</div>
@@ -204,6 +230,7 @@ export async function mountExperience(container, data) {
       <p class="exp-desc" style="font-size:14.5px;">${escapeHtml(item.description || item.summary || '')}</p>
 
       ${photosHtml}
+      ${subProjectsHtml}
       ${collageHtml}
     `;
 
