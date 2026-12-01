@@ -50,7 +50,7 @@ async function renderItems(items) {
         imgElement.style.background = item.fitMode === 'contain' ? '#ffffff' : '';
       }
       if (scale !== 1) {
-        imgElement.style.transform = `scale(${scale})`;
+        imgElement.style.setProperty('--img-scale', String(scale));
       }
 
       const caption = [item.title, item.brandName, item.year, item.description].filter(Boolean).join(' • ');
