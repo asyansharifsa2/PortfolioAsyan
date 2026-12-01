@@ -10,7 +10,7 @@ export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 310, 
   const containerStyle = window.getComputedStyle(container);
   const padLeft = parseFloat(containerStyle.paddingLeft) || 0;
   const padRight = parseFloat(containerStyle.paddingRight) || 0;
-  const maxWidth = container.clientWidth - padLeft - padRight;
+  const maxWidth = Math.floor(container.clientWidth - padLeft - padRight) - 2;
   if (maxWidth <= 0) return;
 
   const isMobile = window.innerWidth <= 560;
@@ -31,13 +31,18 @@ export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 310, 
       scale = 1;
     }
 
-    const rowH = Math.round(idealH * scale);
+    const rowH = Math.floor(idealH * scale);
+    let usedW = 0;
     row.forEach((entry, idx) => {
-      const w = isLastRow && scale === 1
-        ? Math.round(entry.idealW)
-        : (idx === row.length - 1 && scale !== 1
-            ? Math.max(100, Math.floor(availableW - row.slice(0, -1).reduce((s, x) => s + Math.round(x.idealW * scale), 0)))
-            : Math.round(entry.idealW * scale));
+      let w;
+      if (isLastRow && scale === 1) {
+        w = Math.floor(entry.idealW);
+      } else if (idx === row.length - 1) {
+        w = Math.max(100, availableW - usedW);
+      } else {
+        w = Math.floor(entry.idealW * scale);
+      }
+      usedW += w;
 
       entry.el.style.width = `${w}px`;
       entry.el.style.height = `${rowH}px`;

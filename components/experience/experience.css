@@ -476,7 +476,8 @@ body.scrolling-enabled.exp-modal-open {
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
 }
 
-.exp-social-pill.ig:hover { border-color: #ec4899; color: #db2777; }
+.exp-social-pill.web:hover { border-color: #2563eb; color: #2563eb; }
+.exp-social-pill.ig:hover  { border-color: #ec4899; color: #db2777; }
 .exp-social-pill.tt:hover { border-color: #0f172a; color: #0f172a; }
 .exp-social-pill.yt:hover { border-color: #ef4444; color: #dc2626; }
 

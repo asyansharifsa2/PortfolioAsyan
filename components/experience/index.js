@@ -145,6 +145,7 @@ export async function mountExperience(container, data) {
 
     const soc = item.socials || {};
     const socialLinks = [
+      soc.website   ? `<a href="${escapeHtml(soc.website)}" target="_blank" rel="noopener noreferrer" class="exp-social-pill web"><i class="fas fa-globe"></i> Website</a>` : '',
       soc.instagram ? `<a href="${escapeHtml(soc.instagram)}" target="_blank" rel="noopener noreferrer" class="exp-social-pill ig"><i class="fab fa-instagram"></i> Instagram</a>` : '',
       soc.tiktok    ? `<a href="${escapeHtml(soc.tiktok)}" target="_blank" rel="noopener noreferrer" class="exp-social-pill tt"><i class="fab fa-tiktok"></i> TikTok</a>` : '',
       soc.youtube   ? `<a href="${escapeHtml(soc.youtube)}" target="_blank" rel="noopener noreferrer" class="exp-social-pill yt"><i class="fab fa-youtube"></i> YouTube</a>` : ''

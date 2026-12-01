@@ -441,6 +441,7 @@ window.editCompany = (idx) => {
   populateCompanyTypes(c.type || 'Company');
   $('#comp-logo-url').value = c.logo || '';
   $('#comp-location').value = c.location || '';
+  $('#comp-website').value = c.socials?.website || '';
   $('#comp-instagram').value = c.socials?.instagram || '';
   $('#comp-tiktok').value = c.socials?.tiktok || '';
   $('#comp-youtube').value = c.socials?.youtube || '';
@@ -471,6 +472,7 @@ function clearCompanyForm() {
   $('#comp-role').value = '';
   $('#comp-period').value = '';
   $('#comp-location').value = '';
+  $('#comp-website').value = '';
   $('#comp-instagram').value = '';
   $('#comp-tiktok').value = '';
   $('#comp-youtube').value = '';
@@ -849,6 +851,7 @@ function setupActions() {
       type: $('#comp-type').value,
       location: $('#comp-location').value.trim(),
       socials: {
+        website: $('#comp-website').value.trim(),
         instagram: $('#comp-instagram').value.trim(),
         tiktok: $('#comp-tiktok').value.trim(),
         youtube: $('#comp-youtube').value.trim()
