@@ -102,13 +102,15 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 6px;
+  padding: 0;
 }
 
 .exp-logo-box img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
 }
 
 .exp-logo-fallback {
@@ -118,7 +120,7 @@
   color: #ffffff;
   width: 100%;
   height: 100%;
-  border-radius: 10px;
+  border-radius: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,7 +224,8 @@
 .exp-strip-icon img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  display: block;
 }
 
 /* Clickable Card Footer Hint */
