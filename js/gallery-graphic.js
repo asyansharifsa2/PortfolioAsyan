@@ -42,10 +42,8 @@ async function renderItems(items) {
       imgElement.alt = item.title || 'Graphic Design';
       imgElement.loading = 'lazy';
       const scale = (item.imageScale || 100) / 100;
-      if (item.fitMode === 'contain' || scale !== 1) {
-        imgElement.style.objectFit = item.fitMode === 'contain' ? 'contain' : 'cover';
-        imgElement.style.background = item.fitMode === 'contain' ? '#ffffff' : '';
-      }
+      imgElement.style.objectFit = item.fitMode === 'cover' ? 'cover' : 'contain';
+      imgElement.style.background = item.fitMode === 'cover' ? '' : '#ffffff';
       if (scale !== 1) {
         imgElement.style.setProperty('--img-scale', String(scale));
       }
