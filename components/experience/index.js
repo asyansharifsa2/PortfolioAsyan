@@ -47,6 +47,7 @@ export async function mountExperience(container, data) {
   const grid = container.querySelector('#exp-cards-grid');
   const modal = container.querySelector('#exp-modal');
   const modalBody = container.querySelector('#exp-modal-body');
+  const modalBgPerson = container.querySelector('#exp-modal-bg-person');
   const modalClose = container.querySelector('#exp-modal-close');
   if (modal && modal.parentElement !== document.body) {
     document.body.appendChild(modal);
@@ -121,6 +122,18 @@ export async function mountExperience(container, data) {
     const resolvedProjSrcs = await Promise.all(related.map(r => resolveMediaSrc(r.src)));
     const photos = item.photos || [];
     const resolvedPhotos = await Promise.all(photos.map(p => resolveMediaSrc(p)));
+
+    if (modalBgPerson) {
+      const bgPersonSrc = item.bgPhoto ? await resolveMediaSrc(item.bgPhoto) : '';
+      if (bgPersonSrc) {
+        modalBgPerson.src = bgPersonSrc;
+        modalBgPerson.style.display = 'block';
+        modalBgPerson.style.setProperty('--exp-bg-opacity', String((item.bgPhotoOpacity ?? 30) / 100));
+      } else {
+        modalBgPerson.style.display = 'none';
+        modalBgPerson.src = '';
+      }
+    }
 
     const highlightsHtml = Array.isArray(item.highlights) && item.highlights.length
       ? item.highlights.map(h => `<span class="exp-meta-pill">${escapeHtml(h)}</span>`).join('')

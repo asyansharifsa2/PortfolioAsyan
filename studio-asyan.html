@@ -193,6 +193,17 @@
             <input type="text" id="comp-summary" class="flat-input" placeholder="1-sentence summary shown on the card..." />
             <label class="field-label">Full Description (shown when clicked)</label>
             <textarea id="comp-desc" rows="3" class="flat-input" placeholder="Detailed description shown in the modal..."></textarea>
+            <label class="field-label">Background Portrait Photo (PNG Cutout / Right Slant Pop-out)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <input type="file" id="comp-bg-photo-file" accept="image/*" class="flat-input" style="flex:1;" />
+              <input type="text" id="comp-bg-photo-url" class="flat-input" placeholder="./assets/..." style="flex:1;" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px;">
+              <span>Background Photo Opacity</span>
+              <span id="comp-bg-opacity-val">30%</span>
+            </div>
+            <input type="range" id="comp-bg-opacity" min="10" max="75" step="5" value="30" style="width:100%;accent-color:#2563eb;margin-bottom:10px;" />
+
             <label class="field-label">Experience Photos (shown in modal)</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <input type="file" id="comp-photos-file" accept="image/*" multiple class="flat-input" style="flex:1;" />
