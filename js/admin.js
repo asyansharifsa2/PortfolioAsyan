@@ -377,6 +377,25 @@ async function renderCompanies() {
   attachDragReorder(list, () => state.companies, () => { renderCompanies(); populateBrandSelect(); });
 }
 
+let tempCompPhotos = [];
+
+async function renderCompPhotosPreview() {
+  const wrap = $('#comp-photos-preview');
+  if (!wrap) return;
+  const srcs = await Promise.all(tempCompPhotos.map(p => resolveMediaSrc(p)));
+  wrap.innerHTML = srcs.map((s, idx) => `
+    <div style="position:relative;width:72px;height:56px;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;">
+      <img src="${escapeHtml(s)}" style="width:100%;height:100%;object-fit:cover;" />
+      <button type="button" onclick="removeTempCompPhoto(${idx})" style="position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:none;background:#ec4899;color:#fff;font-size:11px;cursor:pointer;">&times;</button>
+    </div>
+  `).join('');
+}
+
+window.removeTempCompPhoto = (idx) => {
+  tempCompPhotos.splice(idx, 1);
+  renderCompPhotosPreview();
+};
+
 window.editCompany = (idx) => {
   const c = state.companies[idx];
   $('#comp-edit-index').value = idx;
@@ -385,7 +404,12 @@ window.editCompany = (idx) => {
   $('#comp-period').value = c.period || '';
   populateCompanyTypes(c.type || 'Company');
   $('#comp-logo-url').value = c.logo || '';
+  $('#comp-location').value = c.location || '';
+  $('#comp-highlights').value = (c.highlights || []).join(', ');
+  $('#comp-summary').value = c.summary || '';
   $('#comp-desc').value = c.description || '';
+  tempCompPhotos = [...(c.photos || [])];
+  renderCompPhotosPreview();
   $('#company-form-box').scrollIntoView({ behavior: 'smooth' });
 };
 
@@ -401,10 +425,15 @@ function clearCompanyForm() {
   $('#comp-name').value = '';
   $('#comp-role').value = '';
   $('#comp-period').value = '';
-  $('#comp-type').value = 'Company';
+  $('#comp-location').value = '';
+  $('#comp-highlights').value = '';
+  $('#comp-summary').value = '';
   $('#comp-logo-url').value = '';
   $('#comp-logo-file').value = '';
+  $('#comp-photos-file').value = '';
   $('#comp-desc').value = '';
+  tempCompPhotos = [];
+  renderCompPhotosPreview();
 }
 
 // ── TAB 4: WORKS ──
@@ -704,6 +733,17 @@ function setupActions() {
     showToast('Logo uploaded!');
   });
 
+  $('#comp-photos-file')?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    for (const f of files) {
+      const uri = await uploadMedia(f, 'exp_photos');
+      tempCompPhotos.push(uri);
+    }
+    renderCompPhotosPreview();
+    showToast(`${files.length} photo(s) added!`);
+  });
+
   $('#btn-save-company').addEventListener('click', () => {
     const idx = parseInt($('#comp-edit-index').value, 10);
     const entry = {
@@ -712,8 +752,12 @@ function setupActions() {
       role: $('#comp-role').value.trim(),
       period: $('#comp-period').value.trim(),
       type: $('#comp-type').value,
+      location: $('#comp-location').value.trim(),
+      highlights: $('#comp-highlights').value.split(',').map(s => s.trim()).filter(Boolean),
+      summary: $('#comp-summary').value.trim(),
       logo: $('#comp-logo-url').value.trim(),
-      description: $('#comp-desc').value.trim()
+      description: $('#comp-desc').value.trim(),
+      photos: [...tempCompPhotos]
     };
     if (!entry.company || !entry.role) return showToast('Name and role are required!');
     if (idx >= 0) state.companies[idx] = entry;

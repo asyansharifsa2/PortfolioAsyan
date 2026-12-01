@@ -4,13 +4,19 @@
       <span class="exp-eyebrow">CLIENTS &amp; ORGANIZATIONS</span>
       <h2 class="exp-section-title">Experience &amp; <span class="exp-accent">Companies</span></h2>
     </div>
-    <p class="exp-section-sub">Companies, organizations, and teams I have collaborated with.</p>
+    <p class="exp-section-sub">Click any company card to view full details, photos, and related project collage.</p>
   </div>
 
   <!-- Clean Logo Strip -->
   <div class="exp-logo-strip" id="exp-logo-strip"></div>
 
-  <div class="exp-cards-grid" id="exp-cards-grid">
-    <!-- Rendered dynamically from PortfolioStore -->
+  <div class="exp-cards-grid" id="exp-cards-grid"></div>
+
+  <!-- Experience Detail Modal -->
+  <div class="exp-modal-backdrop" id="exp-modal" aria-hidden="true">
+    <div class="exp-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="exp-modal-title">
+      <button class="exp-modal-close" id="exp-modal-close" aria-label="Close modal">&times;</button>
+      <div id="exp-modal-body"></div>
+    </div>
   </div>
 </section>

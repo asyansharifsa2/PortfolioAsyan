@@ -185,8 +185,19 @@
                 <input type="text" id="comp-logo-url" class="flat-input" placeholder="./assets/logos/brand.png" />
               </div>
             </div>
-            <label class="field-label">Description</label>
-            <textarea id="comp-desc" rows="3" class="flat-input"></textarea>
+            <label class="field-label">Location</label>
+            <input type="text" id="comp-location" class="flat-input" placeholder="e.g. Bogor, Indonesia / Remote" />
+            <label class="field-label">Highlights / Deliverables (comma separated)</label>
+            <input type="text" id="comp-highlights" class="flat-input" placeholder="e.g. Event Branding, Motion Teasers" />
+            <label class="field-label">Short Summary (shown on card)</label>
+            <input type="text" id="comp-summary" class="flat-input" placeholder="1-sentence summary shown on the card..." />
+            <label class="field-label">Full Description (shown when clicked)</label>
+            <textarea id="comp-desc" rows="3" class="flat-input" placeholder="Detailed description shown in the modal..."></textarea>
+            <label class="field-label">Experience Photos (shown in modal)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <input type="file" id="comp-photos-file" accept="image/*" multiple class="flat-input" style="flex:1;" />
+            </div>
+            <div id="comp-photos-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"></div>
             <div style="display:flex;gap:10px;margin-top:12px;">
               <button id="btn-save-company" class="flat-btn green"><i class="fas fa-check"></i> Save Entry</button>
               <button id="btn-cancel-company" class="flat-btn white">Clear</button>

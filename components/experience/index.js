@@ -11,6 +11,28 @@ function getInitials(name = '') {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
+function getRelatedProjects(projectsObj = {}, company) {
+  const categories = [
+    { key: 'graphic', label: 'Graphic Design', route: './graphic-design' },
+    { key: 'video',   label: 'Video & Motion', route: './video-motion' },
+    { key: 'photo',   label: 'Photography',    route: './photography' },
+    { key: 'code',    label: 'Code & Vibe',    route: './web-projects' }
+  ];
+  const matched = [];
+  categories.forEach(cat => {
+    const list = projectsObj[cat.key] || [];
+    list.forEach(item => {
+      if (
+        (item.brandId && item.brandId === company.id) ||
+        (item.brandName && item.brandName.toLowerCase() === company.company.toLowerCase())
+      ) {
+        matched.push({ ...item, catLabel: cat.label, route: cat.route, catKey: cat.key });
+      }
+    });
+  });
+  return matched;
+}
+
 export async function mountExperience(container, data) {
   if (!container) return;
 
@@ -23,12 +45,15 @@ export async function mountExperience(container, data) {
 
   const strip = container.querySelector('#exp-logo-strip');
   const grid = container.querySelector('#exp-cards-grid');
+  const modal = container.querySelector('#exp-modal');
+  const modalBody = container.querySelector('#exp-modal-body');
+  const modalClose = container.querySelector('#exp-modal-close');
   if (!grid) return;
 
   const companies = data?.companies || [];
   if (companies.length === 0) {
     if (strip) strip.innerHTML = '';
-    grid.innerHTML = `<p style="color:var(--text-muted);font-size:14px;">No company or experience entries yet. Add them in Admin CMS.</p>`;
+    grid.innerHTML = `<p style="color:var(--text-muted);font-size:14px;">No company or experience entries yet. Add them in Studio Admin.</p>`;
     return;
   }
 
@@ -42,7 +67,7 @@ export async function mountExperience(container, data) {
         ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(item.company)}" />`
         : `<span style="background:${color};width:100%;height:100%;display:flex;align-items:center;justify-content:center;">${escapeHtml(getInitials(item.company))}</span>`;
       return `
-        <div class="exp-strip-chip">
+        <div class="exp-strip-chip" data-exp-idx="${idx}" style="cursor:pointer;">
           <span class="exp-strip-icon">${iconHtml}</span>
           <span>${escapeHtml(item.company)}</span>
         </div>
@@ -56,9 +81,11 @@ export async function mountExperience(container, data) {
     const logoHtml = logoUrl
       ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(item.company)} logo" loading="lazy" />`
       : `<div class="exp-logo-fallback" style="background:${color};">${escapeHtml(getInitials(item.company))}</div>`;
+    const related = getRelatedProjects(data?.projects, item);
+    const shortSummary = item.summary || item.description || '';
 
     return `
-      <article class="exp-company-card">
+      <article class="exp-company-card" data-exp-idx="${idx}" tabindex="0" role="button">
         <div class="exp-card-top">
           <div class="exp-logo-box">${logoHtml}</div>
           <span class="exp-type-badge" data-type="${escapeHtml(item.type || 'Company')}">${escapeHtml(item.type || 'Company')}</span>
@@ -68,8 +95,117 @@ export async function mountExperience(container, data) {
           <div class="exp-company-name">${escapeHtml(item.role)}</div>
           ${item.period ? `<div class="exp-period"><i class="far fa-calendar-alt"></i> ${escapeHtml(item.period)}</div>` : ''}
         </div>
-        ${item.description ? `<p class="exp-desc">${escapeHtml(item.description)}</p>` : ''}
+        ${shortSummary ? `<p class="exp-desc">${escapeHtml(shortSummary)}</p>` : ''}
+        <div class="exp-card-footer">
+          <span>View Details ↗</span>
+          <span class="exp-card-counts">${related.length} ${related.length === 1 ? 'Project' : 'Projects'}</span>
+        </div>
       </article>
     `;
   }).join('');
+
+  const openModal = async (idx) => {
+    const item = companies[idx];
+    if (!item || !modal || !modalBody) return;
+
+    const logoUrl = resolvedLogos[idx];
+    const color = FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
+    const logoHtml = logoUrl
+      ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(item.company)}" />`
+      : `<div class="exp-logo-fallback" style="background:${color};">${escapeHtml(getInitials(item.company))}</div>`;
+
+    const related = getRelatedProjects(data?.projects, item).slice(0, 8);
+    const resolvedProjSrcs = await Promise.all(related.map(r => resolveMediaSrc(r.src)));
+    const photos = item.photos || [];
+    const resolvedPhotos = await Promise.all(photos.map(p => resolveMediaSrc(p)));
+
+    const highlightsHtml = Array.isArray(item.highlights) && item.highlights.length
+      ? item.highlights.map(h => `<span class="exp-meta-pill">${escapeHtml(h)}</span>`).join('')
+      : '';
+
+    const photosHtml = resolvedPhotos.filter(Boolean).length
+      ? `
+        <div class="exp-modal-section-title">Experience Photos</div>
+        <div class="exp-modal-photos-grid">
+          ${resolvedPhotos.filter(Boolean).map(src => `<img class="exp-modal-photo" src="${escapeHtml(src)}" alt="${escapeHtml(item.company)} photo" loading="lazy" />`).join('')}
+        </div>
+      `
+      : '';
+
+    const collageHtml = related.length
+      ? `
+        <div class="exp-modal-section-title">Related Projects Collage (${related.length})</div>
+        <div class="exp-collage-grid">
+          ${related.map((proj, pIdx) => {
+            const pSrc = resolvedProjSrcs[pIdx];
+            const isVid = proj.catKey === 'video' || proj.mediaType === 'video' || /\.(mp4|mov|webm)$/i.test(proj.src || '');
+            let mediaTag = '';
+            if (proj.type === 'youtube' && proj.youtubeId) {
+              mediaTag = `<img src="https://img.youtube.com/vi/${escapeHtml(proj.youtubeId)}/hqdefault.jpg" alt="${escapeHtml(proj.title)}" loading="lazy" />`;
+            } else if (isVid && pSrc) {
+              mediaTag = `<video src="${escapeHtml(pSrc)}" muted playsinline preload="metadata"></video>`;
+            } else if (pSrc) {
+              mediaTag = `<img src="${escapeHtml(pSrc)}" alt="${escapeHtml(proj.title)}" loading="lazy" />`;
+            }
+            return `
+              <a href="${escapeHtml(proj.route)}" class="exp-collage-item" title="${escapeHtml(proj.title)}">
+                ${mediaTag}
+                <div class="exp-collage-label">${escapeHtml(proj.title)}</div>
+              </a>
+            `;
+          }).join('')}
+        </div>
+      `
+      : '';
+
+    modalBody.innerHTML = `
+      <div class="exp-modal-head">
+        <div class="exp-logo-box">${logoHtml}</div>
+        <div>
+          <h3 id="exp-modal-title" class="exp-role" style="font-size:21px;">${escapeHtml(item.company)}</h3>
+          <div class="exp-company-name">${escapeHtml(item.role)}</div>
+        </div>
+      </div>
+
+      <div class="exp-modal-meta-row">
+        <span class="exp-type-badge" data-type="${escapeHtml(item.type || 'Company')}">${escapeHtml(item.type || 'Company')}</span>
+        ${item.period ? `<span class="exp-meta-pill"><i class="far fa-calendar-alt"></i> ${escapeHtml(item.period)}</span>` : ''}
+        ${item.location ? `<span class="exp-meta-pill"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(item.location)}</span>` : ''}
+        ${highlightsHtml}
+      </div>
+
+      <div class="exp-modal-section-title">About This Experience</div>
+      <p class="exp-desc" style="font-size:14.5px;">${escapeHtml(item.description || item.summary || '')}</p>
+
+      ${photosHtml}
+      ${collageHtml}
+    `;
+
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    if (!modal) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  container.querySelectorAll('[data-exp-idx]').forEach(el => {
+    const idx = Number(el.dataset.expIdx);
+    el.addEventListener('click', () => openModal(idx));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModal(idx);
+      }
+    });
+  });
+
+  modalClose?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
 }

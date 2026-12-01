@@ -89,8 +89,12 @@
       "role": "Staff Divisi Kominfo",
       "period": "2023 – 2025",
       "type": "Organization",
+      "location": "Bogor, Indonesia",
       "logo": "",
-      "description": "Handled visual branding, event posters, social media feeds, and motion graphics for school-wide events."
+      "summary": "Managed visual branding, event posters, and motion graphics for school-wide events.",
+      "description": "Handled end-to-end visual communication for OSIS SMAN 1 Ciomas, producing cohesive event posters, Instagram feeds, stage backdrops, and animated motion teasers across annual school competitions and ceremonies.",
+      "highlights": ["Event Branding", "Social Media Feeds", "Motion Teasers"],
+      "photos": []
     },
     {
       "id": "exp-aviso",
@@ -98,8 +102,12 @@
       "role": "Creative & Media Member",
       "period": "2023 – 2025",
       "type": "Organization",
+      "location": "Bogor, Indonesia",
       "logo": "",
-      "description": "Produced photography coverage, video documentation, and editorial visual assets for campus journalism."
+      "summary": "Produced photography coverage, video documentation, and editorial visual assets.",
+      "description": "Collaborated with the campus journalism team to capture live event photography, edit video recaps, and design editorial layouts for student publications.",
+      "highlights": ["Event Photography", "Video Recaps", "Editorial Design"],
+      "photos": []
     },
     {
       "id": "exp-pramuka",
@@ -107,8 +115,12 @@
       "role": "Pradana Putra",
       "period": "2025 – 2026",
       "type": "Leadership",
+      "location": "Bogor, Indonesia",
       "logo": "",
-      "description": "Led organizational operations, event execution, and team coordination across student activities."
+      "summary": "Led organizational operations, event execution, and team coordination.",
+      "description": "Served as Pradana Putra leading organizational planning, cross-team coordination, and visual/event support for scouting competitions and activities.",
+      "highlights": ["Team Leadership", "Event Operations", "Visual Direction"],
+      "photos": []
     },
     {
       "id": "brand-artwars",
@@ -116,8 +128,12 @@
       "role": "Lead Visual & Motion Designer",
       "period": "2024 – 2025",
       "type": "Client",
+      "location": "Bogor, Indonesia",
       "logo": "",
-      "description": "Directed event logo, backdrop, promotional trailers, and social reels for Artwars Festival."
+      "summary": "Directed festival identity, stage backdrops, trailers, and promotional reels.",
+      "description": "Led the visual identity and motion direction for Artwars Festival 2024–2025, including primary logo lockups, large-format stage backdrops, promotional reels, and official event trailers.",
+      "highlights": ["Logo Identity", "Stage Backdrop", "Official Trailer"],
+      "photos": []
     },
     {
       "id": "brand-kaven",
@@ -125,8 +141,12 @@
       "role": "Video Editor & Motion Freelance",
       "period": "2025",
       "type": "Freelance",
+      "location": "Remote",
       "logo": "",
-      "description": "Delivered AI-assisted edits, branded segments, and short-form social content."
+      "summary": "Delivered AI-assisted edits, branded segments, and short-form social content.",
+      "description": "Produced high-retention short-form video edits, branded content segments, and AI-assisted generative post-production workflows for digital campaigns.",
+      "highlights": ["Short-Form Reels", "AI-Assisted Editing", "Brand Content"],
+      "photos": []
     },
     {
       "id": "edu-smancio",
@@ -134,8 +154,12 @@
       "role": "High School Student",
       "period": "2023 – 2026",
       "type": "Education",
+      "location": "Bogor, Indonesia",
       "logo": "",
-      "description": "Active across student media, visual design, and organizational leadership."
+      "summary": "Active across student media, visual design, and organizational leadership.",
+      "description": "Balanced academic studies while actively leading creative divisions, journalism coverage, and UI/UX competition teams.",
+      "highlights": ["UI/UX Finalist", "Kompra 1st Place", "Student Media"],
+      "photos": []
     }
   ],
   "skills": {
