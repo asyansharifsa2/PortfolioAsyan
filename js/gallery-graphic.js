@@ -31,13 +31,6 @@ async function renderItems(items) {
       card.className = 'gal-item';
       const label = item.brandName ? `${item.title} — ${item.brandName}` : item.title;
       card.setAttribute('data-title', label || `Design ${i + 1}`);
-
-      const baseHeight = 260;
-      const aspectRatio = size.width / size.height;
-
-      card.style.height = `${baseHeight}px`;
-      card.style.width = `${Math.round(baseHeight * aspectRatio)}px`;
-      card.style.flexGrow = aspectRatio;
       card.style.animationDelay = `${i * 0.03}s`;
 
       const imgElement = document.createElement('img');
@@ -48,6 +41,10 @@ async function renderItems(items) {
       if (item.fitMode === 'contain' || scale !== 1) {
         imgElement.style.objectFit = item.fitMode === 'contain' ? 'contain' : 'cover';
         imgElement.style.background = item.fitMode === 'contain' ? '#ffffff' : '';
+      }
+      if (item.fitMode === 'contain') {
+        card.style.aspectRatio = '4 / 3';
+        imgElement.style.height = '100%';
       }
       if (scale !== 1) {
         imgElement.style.setProperty('--img-scale', String(scale));

@@ -14,7 +14,6 @@ async function loadWebProjects() {
     card.className = 'gal-item';
     card.setAttribute('data-title', p.title);
     card.style.animationDelay = `${i * 0.1}s`;
-    card.style.width = '360px';
 
     const img = document.createElement('img');
     img.src = imgSrc;
