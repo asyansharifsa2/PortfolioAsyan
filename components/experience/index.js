@@ -64,8 +64,8 @@ export async function mountExperience(container, data) {
           <span class="exp-type-badge" data-type="${escapeHtml(item.type || 'Company')}">${escapeHtml(item.type || 'Company')}</span>
         </div>
         <div>
-          <h3 class="exp-role">${escapeHtml(item.role)}</h3>
-          <div class="exp-company-name">${escapeHtml(item.company)}</div>
+          <h3 class="exp-role">${escapeHtml(item.company)}</h3>
+          <div class="exp-company-name">${escapeHtml(item.role)}</div>
           ${item.period ? `<div class="exp-period"><i class="far fa-calendar-alt"></i> ${escapeHtml(item.period)}</div>` : ''}
         </div>
         ${item.description ? `<p class="exp-desc">${escapeHtml(item.description)}</p>` : ''}

@@ -349,8 +349,8 @@ async function renderCompanies() {
     <div class="item-card" data-drag-idx="${idx}">
       ${dragHeaderHtml('companies', idx)}
       ${logos[idx] ? `<img class="item-thumb" style="object-fit:contain;padding:8px;" src="${escapeHtml(logos[idx])}" alt="${escapeHtml(c.company)}" />` : ''}
-      <div class="item-title">${escapeHtml(c.role)}</div>
-      <div class="item-meta"><strong>${escapeHtml(c.company)}</strong> • ${escapeHtml(c.type)}</div>
+      <div class="item-title">${escapeHtml(c.company)}</div>
+      <div class="item-meta"><strong>${escapeHtml(c.role)}</strong> • ${escapeHtml(c.type)}</div>
       <div class="item-meta">${escapeHtml(c.period || '')}</div>
       <div class="item-actions">
         <button class="flat-btn white" onclick="editCompany(${idx})"><i class="fas fa-edit"></i> Edit</button>
