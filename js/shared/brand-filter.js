@@ -1,10 +1,29 @@
 // js/shared/brand-filter.js
 // Brand Filter Bar + Sub-Project Folder View (so selecting a Brand shows neat project folders first).
 
-export function mountBrandFilterBar(containerEl, items, onFilterChange) {
+export function getOrderedBrandsForItems(items = [], companies = []) {
+  const idToName = new Map(companies.map(c => [c.id, c.company]));
+
+  // Sync each item's displayed brand name with the latest name from Experience/Companies
+  items.forEach(item => {
+    if (item.brandId && idToName.has(item.brandId)) {
+      item.brandName = idToName.get(item.brandId);
+    }
+  });
+
+  const presentNames = new Set(items.map(i => i.brandName).filter(Boolean));
+  const orderedFromCompanies = companies
+    .map(c => c.company)
+    .filter(name => presentNames.has(name));
+
+  const remaining = [...presentNames].filter(name => !orderedFromCompanies.includes(name));
+  return ['All Brands', ...new Set([...orderedFromCompanies, ...remaining])];
+}
+
+export function mountBrandFilterBar(containerEl, items, onFilterChange, companies = []) {
   if (!containerEl || !Array.isArray(items) || items.length === 0) return;
 
-  const brands = ['All Brands', ...new Set(items.map(i => i.brandName).filter(Boolean))];
+  const brands = getOrderedBrandsForItems(items, companies);
   if (brands.length <= 2) return;
 
   let bar = document.getElementById('brand-filter-bar');

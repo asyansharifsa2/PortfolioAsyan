@@ -122,6 +122,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const data = await getPortfolioData();
   const items = data?.projects?.photo || [];
-  mountBrandFilterBar(container, items, renderItems);
+  mountBrandFilterBar(container, items, renderItems, data?.companies || []);
   await renderItems(items);
 });

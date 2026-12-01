@@ -1,5 +1,6 @@
 import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
 import { layoutJustifiedGrid } from './shared/justified-grid.js';
+import { getOrderedBrandsForItems } from './shared/brand-filter.js';
 
 const container = document.getElementById('gallery-container');
 const counterElement = document.getElementById('karya-count');
@@ -31,12 +32,13 @@ let activeCategory = 'All';
 let activeBrand = 'All Brands';
 let activeFolder = null;
 let allVideos = [];
+let allCompanies = [];
 
 function renderFilterTabs() {
   filterTabs.innerHTML = '';
 
-  // 1. Focus on Brands as primary pills (matching Graphic & Photo galleries)
-  const brands = ['All Brands', ...new Set(allVideos.map(v => v.brandName).filter(Boolean))];
+  // 1. Focus on Brands as primary pills ordered by Experience drag-and-drop order
+  const brands = getOrderedBrandsForItems(allVideos, allCompanies);
   brands.forEach(brand => {
     const btn = document.createElement('button');
     btn.className = 'filter-btn' + (brand === activeBrand ? ' active' : '');
@@ -319,6 +321,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const data = await getPortfolioData();
   allVideos = data?.projects?.video || [];
+  allCompanies = data?.companies || [];
   const customCats = Array.isArray(data?.projects?.videoCategories) && data.projects.videoCategories.length
     ? data.projects.videoCategories
     : DEFAULT_CATEGORIES;
