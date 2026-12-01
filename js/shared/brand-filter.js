@@ -1,11 +1,11 @@
 // js/shared/brand-filter.js
-// Shared Brand/Client filter bar for all 4 gallery pages (REC-04).
+// Brand Filter Bar + Sub-Project Folder View (so selecting a Brand shows neat project folders first).
 
 export function mountBrandFilterBar(containerEl, items, onFilterChange) {
   if (!containerEl || !Array.isArray(items) || items.length === 0) return;
 
   const brands = ['All Brands', ...new Set(items.map(i => i.brandName).filter(Boolean))];
-  if (brands.length <= 2) return; // No need if only 1 brand
+  if (brands.length <= 2) return;
 
   let bar = document.getElementById('brand-filter-bar');
   if (!bar) {
@@ -15,9 +15,86 @@ export function mountBrandFilterBar(containerEl, items, onFilterChange) {
     containerEl.parentElement.insertBefore(bar, containerEl);
   }
 
-  let activeBrand = 'All Brands';
+  let folderWrap = document.getElementById('gal-folder-wrap');
+  if (!folderWrap) {
+    folderWrap = document.createElement('div');
+    folderWrap.id = 'gal-folder-wrap';
+    containerEl.parentElement.insertBefore(folderWrap, containerEl);
+  }
 
-  const render = () => {
+  let activeBrand = 'All Brands';
+  let activeFolder = null;
+
+  const openBrand = (brand) => {
+    activeBrand = brand;
+    activeFolder = null;
+    renderBar();
+
+    if (brand === 'All Brands') {
+      folderWrap.innerHTML = '';
+      containerEl.style.display = '';
+      onFilterChange(items);
+      return;
+    }
+
+    const brandItems = items.filter(i => i.brandName === brand);
+    const hasSubProjects = brandItems.some(i => i.subProjectName);
+
+    if (!hasSubProjects) {
+      folderWrap.innerHTML = '';
+      containerEl.style.display = '';
+      onFilterChange(brandItems);
+      return;
+    }
+
+    renderFolders(brand, brandItems);
+  };
+
+  const renderFolders = (brand, brandItems) => {
+    const groups = new Map();
+    brandItems.forEach(item => {
+      const key = item.subProjectName || 'General / Other';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    });
+
+    containerEl.style.display = 'none';
+    const counter = document.getElementById('karya-count');
+    if (counter) counter.textContent = `${groups.size} PROJECT`;
+
+    folderWrap.innerHTML = `<div class="gal-folder-grid" id="gal-folder-grid"></div>`;
+    const grid = folderWrap.querySelector('#gal-folder-grid');
+
+    groups.forEach((groupItems, folderName) => {
+      const card = document.createElement('div');
+      card.className = 'gal-folder-card';
+      card.innerHTML = `
+        <div class="gal-folder-top">
+          <div class="gal-folder-icon">📁</div>
+          <span class="gal-folder-count">${groupItems.length} Karya</span>
+        </div>
+        <div>
+          <div class="gal-folder-title">${folderName}</div>
+          <div class="gal-folder-sub">${brand}</div>
+        </div>
+      `;
+      card.onclick = () => {
+        activeFolder = folderName;
+        folderWrap.innerHTML = `
+          <div class="gal-folder-breadcrumb">
+            <button type="button" class="gal-folder-back-btn" id="gal-folder-back">← Back to ${brand} Folders</button>
+            <span style="font-size:13px;font-weight:700;color:#0f172a;">📁 ${folderName}</span>
+          </div>
+        `;
+        folderWrap.querySelector('#gal-folder-back').onclick = () => renderFolders(brand, brandItems);
+        containerEl.style.display = '';
+        onFilterChange(groupItems);
+      };
+      grid.appendChild(card);
+    });
+  };
+
+  const renderBar = () => {
     bar.innerHTML = '';
     brands.forEach(brand => {
       const btn = document.createElement('button');
@@ -29,15 +106,10 @@ export function mountBrandFilterBar(containerEl, items, onFilterChange) {
         background:${isActive ? '#2563eb' : '#ffffff'};color:${isActive ? '#ffffff' : '#475569'};
         transition:all 0.2s ease;
       `;
-      btn.onclick = () => {
-        activeBrand = brand;
-        render();
-        const filtered = brand === 'All Brands' ? items : items.filter(i => i.brandName === brand);
-        onFilterChange(filtered);
-      };
+      btn.onclick = () => openBrand(brand);
       bar.appendChild(btn);
     });
   };
 
-  render();
+  renderBar();
 }

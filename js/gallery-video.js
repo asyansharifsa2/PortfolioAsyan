@@ -29,6 +29,7 @@ let CATEGORIES = ['All', ...DEFAULT_CATEGORIES];
 
 let activeCategory = 'All';
 let activeBrand = 'All Brands';
+let activeFolder = null;
 let allVideos = [];
 
 function renderFilterTabs() {
@@ -42,6 +43,7 @@ function renderFilterTabs() {
     btn.textContent = brand;
     btn.onclick = () => {
       activeBrand = brand;
+      activeFolder = null;
       renderFilterTabs();
       renderGallery();
     };
@@ -107,17 +109,78 @@ function renderFilterTabs() {
 }
 
 async function renderGallery() {
+  let folderWrap = document.getElementById('gal-folder-wrap');
+  if (!folderWrap) {
+    folderWrap = document.createElement('div');
+    folderWrap.id = 'gal-folder-wrap';
+    container.parentElement.insertBefore(folderWrap, container);
+  }
+
   const filtered = allVideos.filter(item => {
     const catOk = activeCategory === 'All' || item.category === activeCategory;
     const brandOk = activeBrand === 'All Brands' || item.brandName === activeBrand;
     return catOk && brandOk;
   });
 
+  // Show Project Folders when a specific Brand is selected and has Sub-Projects
+  const hasSubProjects = activeBrand !== 'All Brands' && filtered.some(i => i.subProjectName);
+  if (hasSubProjects && !activeFolder) {
+    const groups = new Map();
+    filtered.forEach(item => {
+      const key = item.subProjectName || 'General / Other';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    });
+    container.style.display = 'none';
+    emptyState.classList.remove('active');
+    counterElement.textContent = `${groups.size} PROJECT`;
+    folderWrap.innerHTML = `<div class="gal-folder-grid" id="gal-folder-grid"></div>`;
+    const grid = folderWrap.querySelector('#gal-folder-grid');
+    groups.forEach((groupItems, folderName) => {
+      const card = document.createElement('div');
+      card.className = 'gal-folder-card';
+      card.innerHTML = `
+        <div class="gal-folder-top">
+          <div class="gal-folder-icon">📁</div>
+          <span class="gal-folder-count">${groupItems.length} Video</span>
+        </div>
+        <div>
+          <div class="gal-folder-title">${folderName}</div>
+          <div class="gal-folder-sub">${activeBrand}</div>
+        </div>
+      `;
+      card.onclick = () => {
+        activeFolder = folderName;
+        renderGallery();
+      };
+      grid.appendChild(card);
+    });
+    return;
+  }
+
+  let itemsToRender = filtered;
+  if (hasSubProjects && activeFolder) {
+    itemsToRender = filtered.filter(i => (i.subProjectName || 'General / Other') === activeFolder);
+    folderWrap.innerHTML = `
+      <div class="gal-folder-breadcrumb">
+        <button type="button" class="gal-folder-back-btn" id="gal-folder-back">← Back to ${activeBrand} Folders</button>
+        <span style="font-size:13px;font-weight:700;color:#0f172a;">📁 ${activeFolder}</span>
+      </div>
+    `;
+    folderWrap.querySelector('#gal-folder-back').onclick = () => {
+      activeFolder = null;
+      renderGallery();
+    };
+  } else {
+    folderWrap.innerHTML = '';
+  }
+
+  container.style.display = '';
   container.innerHTML = '';
   currentLayoutItems = [];
-  counterElement.textContent = `${filtered.length} KARYA`;
+  counterElement.textContent = `${itemsToRender.length} KARYA`;
 
-  if (!filtered.length) {
+  if (!itemsToRender.length) {
     emptyState.classList.add('active');
     return;
   }
@@ -125,7 +188,7 @@ async function renderGallery() {
   emptyState.classList.remove('active');
 
   const prepared = await Promise.all(
-    filtered.map(async (item) => {
+    itemsToRender.map(async (item) => {
       if (item.type === 'youtube' && item.youtubeId) {
         return { item, vidUrl: null, ratio: 16 / 9 };
       }
