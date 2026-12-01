@@ -405,6 +405,9 @@ window.editCompany = (idx) => {
   populateCompanyTypes(c.type || 'Company');
   $('#comp-logo-url').value = c.logo || '';
   $('#comp-location').value = c.location || '';
+  $('#comp-instagram').value = c.socials?.instagram || '';
+  $('#comp-tiktok').value = c.socials?.tiktok || '';
+  $('#comp-youtube').value = c.socials?.youtube || '';
   $('#comp-highlights').value = (c.highlights || []).join(', ');
   $('#comp-summary').value = c.summary || '';
   $('#comp-desc').value = c.description || '';
@@ -430,6 +433,9 @@ function clearCompanyForm() {
   $('#comp-role').value = '';
   $('#comp-period').value = '';
   $('#comp-location').value = '';
+  $('#comp-instagram').value = '';
+  $('#comp-tiktok').value = '';
+  $('#comp-youtube').value = '';
   $('#comp-highlights').value = '';
   $('#comp-summary').value = '';
   $('#comp-logo-url').value = '';
@@ -772,6 +778,11 @@ function setupActions() {
       period: $('#comp-period').value.trim(),
       type: $('#comp-type').value,
       location: $('#comp-location').value.trim(),
+      socials: {
+        instagram: $('#comp-instagram').value.trim(),
+        tiktok: $('#comp-tiktok').value.trim(),
+        youtube: $('#comp-youtube').value.trim()
+      },
       highlights: $('#comp-highlights').value.split(',').map(s => s.trim()).filter(Boolean),
       summary: $('#comp-summary').value.trim(),
       logo: $('#comp-logo-url').value.trim(),

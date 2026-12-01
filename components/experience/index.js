@@ -139,6 +139,14 @@ export async function mountExperience(container, data) {
       ? item.highlights.map(h => `<span class="exp-meta-pill">${escapeHtml(h)}</span>`).join('')
       : '';
 
+    const soc = item.socials || {};
+    const socialLinks = [
+      soc.instagram ? `<a href="${escapeHtml(soc.instagram)}" target="_blank" rel="noopener noreferrer" class="exp-social-pill ig"><i class="fab fa-instagram"></i> Instagram</a>` : '',
+      soc.tiktok    ? `<a href="${escapeHtml(soc.tiktok)}" target="_blank" rel="noopener noreferrer" class="exp-social-pill tt"><i class="fab fa-tiktok"></i> TikTok</a>` : '',
+      soc.youtube   ? `<a href="${escapeHtml(soc.youtube)}" target="_blank" rel="noopener noreferrer" class="exp-social-pill yt"><i class="fab fa-youtube"></i> YouTube</a>` : ''
+    ].filter(Boolean).join('');
+    const socialsHtml = socialLinks ? `<div class="exp-modal-socials">${socialLinks}</div>` : '';
+
     const photosHtml = resolvedPhotos.filter(Boolean).length
       ? `
         <div class="exp-modal-section-title">Experience Photos</div>
@@ -189,6 +197,8 @@ export async function mountExperience(container, data) {
         ${item.location ? `<span class="exp-meta-pill"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(item.location)}</span>` : ''}
         ${highlightsHtml}
       </div>
+
+      ${socialsHtml}
 
       <div class="exp-modal-section-title">About This Experience</div>
       <p class="exp-desc" style="font-size:14.5px;">${escapeHtml(item.description || item.summary || '')}</p>

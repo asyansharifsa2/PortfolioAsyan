@@ -443,3 +443,36 @@ body.scrolling-enabled.exp-modal-open {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Company / Client Social Links in Modal */
+.exp-modal-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.exp-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #1e293b;
+  text-decoration: none;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+}
+
+.exp-social-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+.exp-social-pill.ig:hover { border-color: #ec4899; color: #db2777; }
+.exp-social-pill.tt:hover { border-color: #0f172a; color: #0f172a; }
+.exp-social-pill.yt:hover { border-color: #ef4444; color: #dc2626; }
