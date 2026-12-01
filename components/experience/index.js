@@ -18,13 +18,15 @@ function getRelatedProjects(projectsObj = {}, company) {
     { key: 'photo',   label: 'Photography',    route: './photography' },
     { key: 'code',    label: 'Code & Vibe',    route: './web-projects' }
   ];
+  const subIds = new Set((company.subProjects || []).map(sp => sp.id));
   const matched = [];
   categories.forEach(cat => {
     const list = projectsObj[cat.key] || [];
     list.forEach(item => {
       if (
         (item.brandId && item.brandId === company.id) ||
-        (item.brandName && item.brandName.toLowerCase() === company.company.toLowerCase())
+        (item.brandName && item.brandName.toLowerCase() === company.company.toLowerCase()) ||
+        (item.subProjectId && subIds.has(item.subProjectId))
       ) {
         matched.push({ ...item, catLabel: cat.label, route: cat.route, catKey: cat.key });
       }
@@ -163,11 +165,14 @@ export async function mountExperience(container, data) {
 
     const subProjs = item.subProjects || [];
     const resolvedSubCovers = await Promise.all(subProjs.map(sp => resolveMediaSrc(sp.cover)));
+    const allRelated = getRelatedProjects(data?.projects, item);
     const subProjectsHtml = subProjs.length
       ? `
         <div class="exp-modal-section-title">Projects &amp; Initiatives (${subProjs.length})</div>
         <div class="exp-subproj-grid">
-          ${subProjs.map((sp, sIdx) => `
+          ${subProjs.map((sp, sIdx) => {
+            const subWorksCount = allRelated.filter(r => r.subProjectId === sp.id).length;
+            return `
             <div class="exp-subproj-card">
               ${resolvedSubCovers[sIdx] ? `<img class="exp-subproj-cover" src="${escapeHtml(resolvedSubCovers[sIdx])}" alt="${escapeHtml(sp.title)}" loading="lazy" />` : ''}
               <div class="exp-subproj-head">
@@ -176,16 +181,23 @@ export async function mountExperience(container, data) {
               </div>
               ${sp.role ? `<div class="exp-subproj-role">${escapeHtml(sp.role)}</div>` : ''}
               ${sp.description ? `<p class="exp-subproj-desc">${escapeHtml(sp.description)}</p>` : ''}
-              ${sp.link ? `<a href="${escapeHtml(sp.link)}" target="_blank" rel="noopener noreferrer" class="exp-subproj-link">Open Project ↗</a>` : ''}
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;">
+                ${subWorksCount > 0 ? `<button type="button" class="exp-subproj-filter-btn" data-sub-filter="${escapeHtml(sp.id)}" style="border:none;background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;">${subWorksCount} Works ▾</button>` : '<span></span>'}
+                ${sp.link ? `<a href="${escapeHtml(sp.link)}" target="_blank" rel="noopener noreferrer" class="exp-subproj-link">Open ↗</a>` : ''}
+              </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `
       : '';
 
     const collageHtml = related.length
       ? `
-        <div class="exp-modal-section-title">Related Projects Collage (${related.length})</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="exp-modal-section-title" id="exp-collage-heading">Related Projects Collage (${related.length})</div>
+          <button type="button" id="exp-collage-reset" style="display:none;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;">Show All Works</button>
+        </div>
         <div class="exp-collage-grid">
           ${related.map((proj, pIdx) => {
             const pSrc = resolvedProjSrcs[pIdx];
@@ -199,7 +211,7 @@ export async function mountExperience(container, data) {
               mediaTag = `<img src="${escapeHtml(pSrc)}" alt="${escapeHtml(proj.title)}" loading="lazy" />`;
             }
             return `
-              <a href="${escapeHtml(proj.route)}" class="exp-collage-item" title="${escapeHtml(proj.title)}">
+              <a href="${escapeHtml(proj.route)}" class="exp-collage-item" data-sub-id="${escapeHtml(proj.subProjectId || '')}" title="${escapeHtml(proj.title)}">
                 ${mediaTag}
                 <div class="exp-collage-label">${escapeHtml(proj.title)}</div>
               </a>
@@ -239,6 +251,29 @@ export async function mountExperience(container, data) {
     modal.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('exp-modal-open');
     document.body.classList.add('exp-modal-open');
+
+    // Sub-project collage filter handlers
+    const resetBtn = modalBody.querySelector('#exp-collage-reset');
+    const collageHeading = modalBody.querySelector('#exp-collage-heading');
+    const collageItems = modalBody.querySelectorAll('.exp-collage-item');
+    modalBody.querySelectorAll('[data-sub-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const subId = btn.dataset.subFilter;
+        let shown = 0;
+        collageItems.forEach(el => {
+          const match = el.dataset.subId === subId;
+          el.style.display = match ? 'block' : 'none';
+          if (match) shown++;
+        });
+        if (collageHeading) collageHeading.textContent = `Filtered Works (${shown})`;
+        if (resetBtn) resetBtn.style.display = 'inline-block';
+      });
+    });
+    resetBtn?.addEventListener('click', () => {
+      collageItems.forEach(el => { el.style.display = 'block'; });
+      if (collageHeading) collageHeading.textContent = `Related Projects Collage (${collageItems.length})`;
+      resetBtn.style.display = 'none';
+    });
   };
 
   const closeModal = () => {

@@ -353,6 +353,29 @@ function populateBrandSelect() {
   const companies = state.companies || [];
   sel.innerHTML = `<option value="">-- Personal / General --</option>` +
     companies.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.company)}</option>`).join('');
+  populateSubProjectSelect();
+}
+
+function getAllSubProjects(brandId = '') {
+  const companies = state.companies || [];
+  const list = [];
+  companies.forEach(c => {
+    if (brandId && c.id !== brandId) return;
+    (c.subProjects || []).forEach(sp => {
+      list.push({ id: sp.id, title: sp.title, companyId: c.id, companyName: c.company });
+    });
+  });
+  return list;
+}
+
+function populateSubProjectSelect() {
+  const spSel = $('#work-subproject-select');
+  const brandSel = $('#work-brand-select');
+  if (!spSel) return;
+  const brandId = brandSel?.value || '';
+  const subs = getAllSubProjects(brandId);
+  spSel.innerHTML = `<option value="">-- None / General --</option>` +
+    subs.map(sp => `<option value="${escapeHtml(sp.id)}">${escapeHtml(sp.title)}${!brandId ? ` (${escapeHtml(sp.companyName)})` : ''}</option>`).join('');
 }
 
 async function renderCompanies() {
@@ -571,6 +594,11 @@ async function renderWorks() {
       `<option value="${escapeHtml(c.id)}" ${item.brandId === c.id ? 'selected' : ''}>${escapeHtml(c.company)}</option>`
     ).join('');
 
+    const availSubs = getAllSubProjects(item.brandId || '');
+    const subOptions = `<option value="">No Sub-Project</option>` + availSubs.map(sp =>
+      `<option value="${escapeHtml(sp.id)}" ${item.subProjectId === sp.id ? 'selected' : ''}>${escapeHtml(sp.title)}</option>`
+    ).join('');
+
     const catSelectHtml = activeWorkTab === 'video'
       ? `<select class="flat-input" onchange="updateWorkField(${idx}, 'category', this.value)" title="Video Category">
           ${videoCats.map(cat => `<option value="${escapeHtml(cat)}" ${item.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
@@ -600,6 +628,9 @@ async function renderWorks() {
         <input type="text" class="flat-input" placeholder="Work title" value="${escapeHtml(item.title || '')}" oninput="updateWorkField(${idx}, 'title', this.value)" />
         <select class="flat-input" onchange="updateWorkBrand(${idx}, this)" title="Brand / Client">
           ${brandOptions}
+        </select>
+        <select class="flat-input" onchange="updateWorkSubProject(${idx}, this)" title="Sub-Project / Event">
+          ${subOptions}
         </select>
         ${catSelectHtml}
         ${graphicFrameHtml}
@@ -638,6 +669,17 @@ window.updateWorkBrand = (idx, sel) => {
   if (!item) return;
   item.brandId = sel.value;
   item.brandName = sel.value ? sel.options[sel.selectedIndex].text : 'Personal';
+  item.subProjectId = '';
+  item.subProjectName = '';
+  markUnsaved();
+  renderWorks();
+};
+
+window.updateWorkSubProject = (idx, sel) => {
+  const item = state.projects[activeWorkTab]?.[idx];
+  if (!item) return;
+  item.subProjectId = sel.value;
+  item.subProjectName = sel.value ? sel.options[sel.selectedIndex].text : '';
   markUnsaved();
 };
 
@@ -950,27 +992,32 @@ function setupActions() {
     showToast('Media file ready!');
   });
 
+  $('#work-brand-select')?.addEventListener('change', populateSubProjectSelect);
+
   $('#btn-add-work').addEventListener('click', () => {
     const title = $('#work-title').value.trim() || 'Untitled';
     const src = $('#work-src').value.trim();
     const brandSel = $('#work-brand-select');
     const brandId = brandSel.value;
     const brandName = brandId ? brandSel.options[brandSel.selectedIndex].text : 'Personal';
+    const subSel = $('#work-subproject-select');
+    const subProjectId = subSel?.value || '';
+    const subProjectName = subProjectId ? subSel.options[subSel.selectedIndex].text : '';
     const year = $('#work-year').value.trim() || String(new Date().getFullYear());
     const description = $('#work-desc').value.trim();
 
     if (activeWorkTab === 'video') {
       const ytId = extractYouTubeId($('#work-youtube').value);
       if (ytId) {
-        state.projects.video.unshift({ title, type: 'youtube', youtubeId: ytId, category: $('#work-video-cat').value, brandId, brandName, year, description });
+        state.projects.video.unshift({ title, type: 'youtube', youtubeId: ytId, category: $('#work-video-cat').value, brandId, brandName, subProjectId, subProjectName, year, description });
       } else if (src) {
-        state.projects.video.unshift({ title, src, type: 'local', category: $('#work-video-cat').value, brandId, brandName, year, description });
+        state.projects.video.unshift({ title, src, type: 'local', category: $('#work-video-cat').value, brandId, brandName, subProjectId, subProjectName, year, description });
       } else {
         return showToast('Upload a video or paste a YouTube URL!');
       }
     } else if (activeWorkTab === 'code') {
       if (!src) return showToast('Provide a thumbnail image!');
-      state.projects.code.unshift({ title, src, url: $('#work-code-url').value.trim(), stack: $('#work-code-stack').value.trim(), brandId, brandName, year, description });
+      state.projects.code.unshift({ title, src, url: $('#work-code-url').value.trim(), stack: $('#work-code-stack').value.trim(), brandId, brandName, subProjectId, subProjectName, year, description });
     } else {
       if (!src) return showToast('Upload a file or paste a path/URL!');
       const isVid = /\.(mp4|mov|webm)$/i.test(src);
@@ -979,6 +1026,8 @@ function setupActions() {
         src,
         brandId,
         brandName,
+        subProjectId,
+        subProjectName,
         year,
         description,
         ...(activeWorkTab === 'photo' ? { mediaType: isVid ? 'video' : 'image' } : {})
