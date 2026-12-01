@@ -1,0 +1,63 @@
+// js/shared/justified-grid.js
+// Google Photos / Flickr style Justified Row Layout:
+// - 100% full-width left-to-right
+// - Zero cropping & zero white bars (every card matches its image's exact aspect ratio)
+// - Last row is capped at targetHeight so it never stretches giant
+
+export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 260, gap = 16 } = {}) {
+  if (!container || !itemsMeta.length) return;
+
+  const containerStyle = window.getComputedStyle(container);
+  const padLeft = parseFloat(containerStyle.paddingLeft) || 0;
+  const padRight = parseFloat(containerStyle.paddingRight) || 0;
+  const maxWidth = container.clientWidth - padLeft - padRight;
+  if (maxWidth <= 0) return;
+
+  const isMobile = window.innerWidth <= 560;
+  const idealH = isMobile ? 210 : targetHeight;
+
+  let row = [];
+  let rowWidthSum = 0;
+
+  const flushRow = (isLastRow) => {
+    if (!row.length) return;
+    const totalGap = gap * (row.length - 1);
+    const availableW = maxWidth - totalGap;
+    let scale = availableW / rowWidthSum;
+
+    // Never stretch the last row awkwardly
+    if (isLastRow && scale > 1.25) {
+      scale = 1;
+    }
+
+    const rowH = Math.round(idealH * scale);
+    row.forEach((entry, idx) => {
+      const w = isLastRow && scale === 1
+        ? Math.round(entry.idealW)
+        : (idx === row.length - 1 && scale !== 1
+            ? Math.max(80, Math.floor(availableW - row.slice(0, -1).reduce((s, x) => s + Math.round(x.idealW * scale), 0)))
+            : Math.round(entry.idealW * scale));
+
+      entry.el.style.width = `${w}px`;
+      entry.el.style.height = `${rowH}px`;
+    });
+
+    row = [];
+    rowWidthSum = 0;
+  };
+
+  itemsMeta.forEach((item) => {
+    const ratio = item.ratio || 1;
+    const idealW = idealH * ratio;
+    const nextGap = row.length > 0 ? gap : 0;
+
+    if (row.length > 0 && rowWidthSum + nextGap + idealW > maxWidth) {
+      flushRow(false);
+    }
+
+    row.push({ el: item.el, idealW });
+    rowWidthSum += idealW;
+  });
+
+  flushRow(true);
+}

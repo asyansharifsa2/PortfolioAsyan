@@ -1,17 +1,45 @@
 import { getPortfolioData, resolveMediaSrc } from './shared/store.js';
 import { mountBrandFilterBar } from './shared/brand-filter.js';
+import { layoutJustifiedGrid } from './shared/justified-grid.js';
 
 const container = document.getElementById('gallery-container');
 const counterElement = document.getElementById('karya-count');
+let currentLayoutItems = [];
+
+function getMediaRatio(url, isVideo) {
+  return new Promise((resolve) => {
+    if (isVideo) {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.onloadedmetadata = () => resolve(v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 16 / 9);
+      v.onerror = () => resolve(16 / 9);
+      v.src = url;
+    } else {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 4 / 3);
+      img.onerror = () => resolve(null);
+      img.src = url;
+    }
+  });
+}
 
 async function renderItems(items) {
   container.innerHTML = '';
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i];
-    const mediaUrl = await resolveMediaSrc(item.src);
-    if (!mediaUrl) continue;
+  currentLayoutItems = [];
 
-    const isVideo = item.mediaType === 'video' || /\.(mov|mp4|webm)$/i.test(item.src);
+  const prepared = await Promise.all(
+    items.map(async (item) => {
+      const mediaUrl = await resolveMediaSrc(item.src);
+      if (!mediaUrl) return null;
+      const isVideo = item.mediaType === 'video' || /\.(mov|mp4|webm)$/i.test(item.src);
+      const ratio = await getMediaRatio(mediaUrl, isVideo);
+      if (!ratio) return null;
+      return { item, mediaUrl, isVideo, ratio };
+    })
+  );
+
+  const valid = prepared.filter(Boolean);
+  valid.forEach(({ item, mediaUrl, isVideo, ratio }, i) => {
     const label = item.brandName ? `${item.title} — ${item.brandName}` : item.title;
     const caption = [item.title, item.brandName, item.year, item.description].filter(Boolean).join(' • ');
 
@@ -36,21 +64,21 @@ async function renderItems(items) {
       img.src = mediaUrl;
       img.alt = item.title || 'Photography';
       img.loading = 'lazy';
-      img.onload = () => {
-        if (img.naturalHeight > img.naturalWidth * 1.25) {
-          card.classList.add('span-tall');
-        } else if (img.naturalWidth > img.naturalHeight * 1.65) {
-          card.classList.add('span-wide');
-        }
-      };
       card.appendChild(img);
       card.onclick = () => openMedia(mediaUrl, caption, 'image');
     }
 
     container.appendChild(card);
     counterElement.textContent = `${i + 1} KARYA`;
-  }
+    currentLayoutItems.push({ el: card, ratio });
+  });
+
+  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 270, gap: 16 });
 }
+
+window.addEventListener('resize', () => {
+  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 270, gap: 16 });
+});
 
 function openMedia(src, title, type) {
   const lb = document.getElementById('lightbox');
