@@ -228,6 +228,10 @@ function setupTabs() {
       $$('.tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       $(`#tab-${btn.dataset.tab}`).classList.add('active');
+      if (btn.dataset.tab === 'works') {
+        populateBrandSelect();
+        renderWorks();
+      }
     });
   });
 
@@ -356,11 +360,13 @@ function populateBrandSelect() {
   populateSubProjectSelect();
 }
 
-function getAllSubProjects(brandId = '') {
+function getAllSubProjects(brandId = '', brandName = '') {
   const companies = state.companies || [];
   const list = [];
   companies.forEach(c => {
-    if (brandId && c.id !== brandId) return;
+    const idMatch = brandId && c.id === brandId;
+    const nameMatch = brandName && c.company && c.company.toLowerCase() === brandName.toLowerCase();
+    if ((brandId || brandName) && !idMatch && !nameMatch) return;
     (c.subProjects || []).forEach(sp => {
       list.push({ id: sp.id, title: sp.title, companyId: c.id, companyName: c.company });
     });
@@ -594,7 +600,7 @@ async function renderWorks() {
       `<option value="${escapeHtml(c.id)}" ${item.brandId === c.id ? 'selected' : ''}>${escapeHtml(c.company)}</option>`
     ).join('');
 
-    const availSubs = getAllSubProjects(item.brandId || '');
+    const availSubs = getAllSubProjects(item.brandId || '', item.brandName || '');
     const subOptions = `<option value="">No Sub-Project</option>` + availSubs.map(sp =>
       `<option value="${escapeHtml(sp.id)}" ${item.subProjectId === sp.id ? 'selected' : ''}>${escapeHtml(sp.title)}</option>`
     ).join('');
@@ -950,6 +956,7 @@ function setupActions() {
     clearCompanyForm();
     renderCompanies();
     populateBrandSelect();
+    renderWorks();
     markUnsaved();
     showToast('Brand/Company saved!');
   });
