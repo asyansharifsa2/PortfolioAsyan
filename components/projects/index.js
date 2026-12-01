@@ -56,7 +56,7 @@ export async function mountProjects(container, data) {
     p => p.mediaType !== 'video' && !/\.(mov|mp4|webm)$/i.test(p.src)
   );
 
-  _setInitialThumb(container, '#proj-cat-graphic .proj-cat-thumb', graphicFiles[0]?.src);
+  _setInitialThumb(container, '#proj-cat-graphic .proj-cat-thumb', graphicFiles[0]?.src, graphicFiles[0]?.fitMode);
   _setInitialThumb(container, '#proj-cat-photo .proj-cat-thumb', photoImageFiles[0]?.src);
   _setInitialThumb(container, '#proj-cat-video video', videoFiles[0]?.src);
   _setInitialThumb(container, '#proj-cat-code .proj-code-preview', codeFiles[0]?.src);
@@ -71,12 +71,24 @@ export async function mountProjects(container, data) {
   });
 }
 
-function _setInitialThumb(container, selector, src) {
+function _applyFitMode(el, fitMode) {
+  if (!el || el.tagName === 'VIDEO') return;
+  if (fitMode === 'contain') {
+    el.style.objectFit = 'contain';
+    el.style.padding = '24px';
+  } else {
+    el.style.objectFit = '';
+    el.style.padding = '';
+  }
+}
+
+function _setInitialThumb(container, selector, src, fitMode) {
   const el = container.querySelector(selector);
   if (!el || !src) return;
   el.onerror = () => {
     el.style.opacity = '0';
   };
+  _applyFitMode(el, fitMode);
   el.src = src;
   if (el.tagName === 'VIDEO') {
     el.preload = 'auto';
@@ -98,7 +110,8 @@ function _setupSlideshows(container, lists) {
     if (!mediaEl || !files || files.length <= 1) return;
     let idx = 0;
 
-    const swapSmoothly = async (nextSrc) => {
+    const swapSmoothly = async (item) => {
+      const nextSrc = item.src;
       mediaEl.classList.add('is-fading');
       await new Promise(r => setTimeout(r, FADE_DURATION));
 
@@ -109,6 +122,7 @@ function _setupSlideshows(container, lists) {
         mediaEl.load();
         mediaEl.play().catch(() => {});
       } else {
+        _applyFitMode(mediaEl, item.fitMode);
         mediaEl.src = nextSrc;
       }
 
@@ -123,7 +137,7 @@ function _setupSlideshows(container, lists) {
           const fadeStartTime = mediaEl.duration - (FADE_DURATION / 1000);
           if (mediaEl.currentTime >= fadeStartTime) {
             idx = (idx + 1) % files.length;
-            swapSmoothly(files[idx].src);
+            swapSmoothly(files[idx]);
             setTimeout(() => requestAnimationFrame(monitorVideoTime), FADE_DURATION * 2 + 150);
             return;
           }
@@ -135,12 +149,12 @@ function _setupSlideshows(container, lists) {
     } else {
       setInterval(async () => {
         const nextIdx = (idx + 1) % files.length;
-        const nextSrc = files[nextIdx].src;
+        const nextItem = files[nextIdx];
         try {
           const tempImg = new Image();
-          tempImg.src = nextSrc;
+          tempImg.src = nextItem.src;
           await tempImg.decode();
-          await swapSmoothly(nextSrc);
+          await swapSmoothly(nextItem);
         } catch {
           // Skip missing image silently
         }

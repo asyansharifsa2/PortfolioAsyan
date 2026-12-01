@@ -456,6 +456,20 @@ async function renderWorks() {
         </select>`
       : '';
 
+    const graphicFrameHtml = activeWorkTab === 'graphic'
+      ? `<div style="display:flex;gap:6px;">
+          <select class="flat-input" onchange="updateWorkField(${idx}, 'frameSize', this.value)" title="Frame Size">
+            <option value="medium" ${(!item.frameSize || item.frameSize === 'medium') ? 'selected' : ''}>Frame: Medium (260px)</option>
+            <option value="small" ${item.frameSize === 'small' ? 'selected' : ''}>Frame: Small / Logo (180px)</option>
+            <option value="large" ${item.frameSize === 'large' ? 'selected' : ''}>Frame: Large (360px)</option>
+          </select>
+          <select class="flat-input" onchange="updateWorkField(${idx}, 'fitMode', this.value)" title="Image Fit">
+            <option value="cover" ${(!item.fitMode || item.fitMode === 'cover') ? 'selected' : ''}>Fit: Cover</option>
+            <option value="contain" ${item.fitMode === 'contain' ? 'selected' : ''}>Fit: Full Logo</option>
+          </select>
+        </div>`
+      : '';
+
     return `
       <div class="item-card" data-drag-idx="${idx}">
         ${dragHeaderHtml('works', idx)}
@@ -465,6 +479,7 @@ async function renderWorks() {
           ${brandOptions}
         </select>
         ${catSelectHtml}
+        ${graphicFrameHtml}
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
           <input type="checkbox" ${item.showInPreview ? 'checked' : ''} onchange="toggleWorkPreview(${idx}, this.checked)" />
           Display on Home Card

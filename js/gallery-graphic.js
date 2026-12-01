@@ -32,17 +32,24 @@ async function renderItems(items) {
       const label = item.brandName ? `${item.title} — ${item.brandName}` : item.title;
       card.setAttribute('data-title', label || `Design ${i + 1}`);
 
-      const baseHeight = 260;
+      const sizeMap = { small: 180, medium: 260, large: 360 };
+      const baseHeight = sizeMap[item.frameSize] || 260;
       const aspectRatio = size.width / size.height;
 
-      card.style.width = `${baseHeight * aspectRatio}px`;
-      card.style.flexGrow = aspectRatio;
+      card.style.height = `${baseHeight}px`;
+      card.style.width = `${Math.round(baseHeight * aspectRatio)}px`;
+      card.style.flexGrow = item.frameSize === 'small' ? '0' : aspectRatio;
       card.style.animationDelay = `${i * 0.03}s`;
 
       const imgElement = document.createElement('img');
       imgElement.src = imgUrl;
       imgElement.alt = item.title || 'Graphic Design';
       imgElement.loading = 'lazy';
+      if (item.fitMode === 'contain') {
+        imgElement.style.objectFit = 'contain';
+        imgElement.style.padding = '16px';
+        imgElement.style.background = '#ffffff';
+      }
 
       const caption = [item.title, item.brandName, item.year, item.description].filter(Boolean).join(' • ');
       card.onclick = () => openImg(imgUrl, caption);
