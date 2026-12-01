@@ -493,6 +493,47 @@ function clearCompanyForm() {
 }
 
 // ── TAB 4: WORKS ──
+const DEFAULT_VIDEO_CATS = [
+  'Motion Graphics & Animation',
+  'Brand Content & Segments',
+  'Long-Form Edits',
+  'Reels & Short-Form',
+  'AI Edit (AI-Assisted & Generative Workflows)'
+];
+
+function getVideoCats() {
+  if (!Array.isArray(state.projects.videoCategories) || !state.projects.videoCategories.length) {
+    state.projects.videoCategories = [...DEFAULT_VIDEO_CATS];
+  }
+  return state.projects.videoCategories;
+}
+
+function renderVideoCategoriesAdmin() {
+  const cats = getVideoCats();
+  const wrap = $('#video-cats-admin');
+  const sel = $('#work-video-cat');
+  if (wrap) {
+    wrap.innerHTML = cats.map((cat, idx) => `
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;font-size:11.5px;font-weight:600;color:#334155;">
+        ${escapeHtml(cat)}
+        <button type="button" onclick="removeVideoCat(${idx})" style="border:none;background:none;color:#ec4899;font-weight:800;cursor:pointer;font-size:13px;line-height:1;" title="Remove style">&times;</button>
+      </span>
+    `).join('');
+  }
+  if (sel) {
+    sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  }
+}
+
+window.removeVideoCat = (idx) => {
+  const cats = getVideoCats();
+  if (cats.length <= 1) return showToast('Keep at least 1 category!');
+  cats.splice(idx, 1);
+  renderVideoCategoriesAdmin();
+  renderWorks();
+  markUnsaved();
+};
+
 function updateWorkFormUI() {
   const labels = {
     graphic: 'Graphic Design',
@@ -503,6 +544,7 @@ function updateWorkFormUI() {
   $('#work-add-title').textContent = `Add Item to ${labels[activeWorkTab]}`;
   $('#work-video-extra').classList.toggle('hidden', activeWorkTab !== 'video');
   $('#work-code-extra').classList.toggle('hidden', activeWorkTab !== 'code');
+  if (activeWorkTab === 'video') renderVideoCategoriesAdmin();
 }
 
 async function renderWorks() {
@@ -510,13 +552,7 @@ async function renderWorks() {
   const items = state.projects[activeWorkTab] || [];
   const srcs = await Promise.all(items.map(i => resolveMediaSrc(i.src)));
 
-  const videoCats = [
-    'Motion Graphics & Animation',
-    'Brand Content & Segments',
-    'Long-Form Edits',
-    'Reels & Short-Form',
-    'AI Edit (AI-Assisted & Generative Workflows)'
-  ];
+  const videoCats = getVideoCats();
   const companies = state.companies || [];
 
   list.innerHTML = items.map((item, idx) => {
@@ -892,6 +928,18 @@ function setupActions() {
     populateCompanyTypes(newType);
     markUnsaved();
     showToast(`Added type "${newType}"!`);
+  });
+
+  $('#btn-add-video-cat')?.addEventListener('click', () => {
+    const newCat = $('#new-video-cat').value.trim();
+    if (!newCat) return showToast('Enter a style/category name!');
+    const cats = getVideoCats();
+    if (!cats.includes(newCat)) cats.push(newCat);
+    $('#new-video-cat').value = '';
+    renderVideoCategoriesAdmin();
+    renderWorks();
+    markUnsaved();
+    showToast(`Added "${newCat}"!`);
   });
 
   $('#work-file').addEventListener('change', async (e) => {

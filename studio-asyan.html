@@ -271,14 +271,16 @@
                 <input type="text" id="work-desc" class="flat-input" placeholder="Brief context for detail modal..." />
 
                 <div id="work-video-extra" class="hidden">
+                  <div style="border:1px dashed #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;margin-top:10px;">
+                    <label class="field-label" style="margin-top:0;">Manage Editing Styles / Categories</label>
+                    <div id="video-cats-admin" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+                    <div style="display:flex;gap:6px;">
+                      <input type="text" id="new-video-cat" class="flat-input" placeholder="New style (e.g. Commercials)" />
+                      <button type="button" id="btn-add-video-cat" class="flat-btn white" style="white-space:nowrap;"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                  </div>
                   <label class="field-label">Video Category</label>
-                  <select id="work-video-cat" class="flat-input">
-                    <option value="Motion Graphics & Animation">Motion Graphics &amp; Animation</option>
-                    <option value="Brand Content & Segments">Brand Content &amp; Segments</option>
-                    <option value="Long-Form Edits">Long-Form Edits</option>
-                    <option value="Reels & Short-Form">Reels &amp; Short-Form</option>
-                    <option value="AI Edit (AI-Assisted & Generative Workflows)">AI Edit (AI-Assisted &amp; Generative Workflows)</option>
-                  </select>
+                  <select id="work-video-cat" class="flat-input"></select>
                   <label class="field-label">YouTube URL or Video ID (optional)</label>
                   <input type="text" id="work-youtube" class="flat-input" placeholder="https://youtu.be/... or video ID" />
                 </div>

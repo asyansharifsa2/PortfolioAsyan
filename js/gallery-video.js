@@ -17,14 +17,15 @@ function getVideoRatio(url) {
   });
 }
 
-const CATEGORIES = [
-  'All',
+const DEFAULT_CATEGORIES = [
   'Motion Graphics & Animation',
   'Brand Content & Segments',
   'Long-Form Edits',
   'Reels & Short-Form',
   'AI Edit (AI-Assisted & Generative Workflows)'
 ];
+
+let CATEGORIES = ['All', ...DEFAULT_CATEGORIES];
 
 let activeCategory = 'All';
 let activeBrand = 'All Brands';
@@ -251,6 +252,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const data = await getPortfolioData();
   allVideos = data?.projects?.video || [];
+  const customCats = Array.isArray(data?.projects?.videoCategories) && data.projects.videoCategories.length
+    ? data.projects.videoCategories
+    : DEFAULT_CATEGORIES;
+  CATEGORIES = ['All', ...new Set(customCats)];
   renderFilterTabs();
   renderGallery();
 });
