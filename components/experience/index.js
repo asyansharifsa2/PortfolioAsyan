@@ -199,15 +199,23 @@ export async function mountExperience(container, data) {
 
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add('exp-modal-open');
+    document.body.classList.add('exp-modal-open');
   };
 
   const closeModal = () => {
     if (!modal) return;
     modal.classList.remove('active');
     modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    document.documentElement.classList.remove('exp-modal-open');
+    document.body.classList.remove('exp-modal-open');
   };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+      closeModal();
+    }
+  });
 
   container.querySelectorAll('[data-exp-idx]').forEach(el => {
     const idx = Number(el.dataset.expIdx);

@@ -249,6 +249,14 @@
   font-weight: 500;
 }
 
+/* Lock background scroll when Experience modal is open (overrides body.scrolling-enabled !important) */
+html.exp-modal-open,
+body.exp-modal-open,
+body.scrolling-enabled.exp-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
 /* Experience Detail Modal */
 .exp-modal-backdrop {
   position: fixed;
