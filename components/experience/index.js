@@ -48,6 +48,9 @@ export async function mountExperience(container, data) {
   const modal = container.querySelector('#exp-modal');
   const modalBody = container.querySelector('#exp-modal-body');
   const modalClose = container.querySelector('#exp-modal-close');
+  if (modal && modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
   if (!grid) return;
 
   const companies = data?.companies || [];
