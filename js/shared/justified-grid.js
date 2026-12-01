@@ -1,10 +1,10 @@
 // js/shared/justified-grid.js
 // Google Photos / Flickr style Justified Row Layout:
 // - 100% full-width left-to-right
-// - Zero cropping & zero white bars (every card matches its image's exact aspect ratio)
-// - Last row is capped at targetHeight so it never stretches giant
+// - Zero cropping & zero white bars
+// - Balanced row breaks so no row ever shrinks too small
 
-export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 260, gap = 16 } = {}) {
+export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 310, gap = 16 } = {}) {
   if (!container || !itemsMeta.length) return;
 
   const containerStyle = window.getComputedStyle(container);
@@ -14,7 +14,8 @@ export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 260, 
   if (maxWidth <= 0) return;
 
   const isMobile = window.innerWidth <= 560;
-  const idealH = isMobile ? 210 : targetHeight;
+  const idealH = isMobile ? 220 : targetHeight;
+  const maxPerRow = isMobile ? 2 : 6;
 
   let row = [];
   let rowWidthSum = 0;
@@ -35,7 +36,7 @@ export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 260, 
       const w = isLastRow && scale === 1
         ? Math.round(entry.idealW)
         : (idx === row.length - 1 && scale !== 1
-            ? Math.max(80, Math.floor(availableW - row.slice(0, -1).reduce((s, x) => s + Math.round(x.idealW * scale), 0)))
+            ? Math.max(100, Math.floor(availableW - row.slice(0, -1).reduce((s, x) => s + Math.round(x.idealW * scale), 0)))
             : Math.round(entry.idealW * scale));
 
       entry.el.style.width = `${w}px`;
@@ -51,7 +52,8 @@ export function layoutJustifiedGrid(container, itemsMeta, { targetHeight = 260, 
     const idealW = idealH * ratio;
     const nextGap = row.length > 0 ? gap : 0;
 
-    if (row.length > 0 && rowWidthSum + nextGap + idealW > maxWidth) {
+    // Break early if adding this item would shrink the row too much or exceed max items per row
+    if (row.length > 0 && (rowWidthSum + nextGap + idealW * 0.55 > maxWidth || row.length >= maxPerRow)) {
       flushRow(false);
     }
 

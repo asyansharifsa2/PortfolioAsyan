@@ -73,11 +73,11 @@ async function renderItems(items) {
     currentLayoutItems.push({ el: card, ratio });
   });
 
-  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 270, gap: 16 });
+  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 310, gap: 16 });
 }
 
 window.addEventListener('resize', () => {
-  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 270, gap: 16 });
+  layoutJustifiedGrid(container, currentLayoutItems, { targetHeight: 310, gap: 16 });
 });
 
 function openMedia(src, title, type) {
