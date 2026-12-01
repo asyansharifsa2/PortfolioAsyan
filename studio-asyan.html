@@ -308,7 +308,20 @@
             </div>
           </div>
 
-          <div id="works-list" class="items-grid"></div>
+          <div id="works-brand-toolbar" class="works-toolbar flat-box p-20 mb-20">
+            <div class="works-toolbar-top">
+              <div>
+                <h3 style="margin-bottom:2px;">Works Grouped by Brand Order</h3>
+                <p class="muted-p" style="font-size:12px;">Urutan brand mengikuti tab <strong>Companies / Experience</strong>. Drag &amp; drop di dalam brand untuk mengurutkan karya, atau tarik ke brand lain untuk memindahkan.</p>
+              </div>
+              <button type="button" id="btn-sort-works-by-brand" class="flat-btn blue" title="Rapikan urutan array karya sesuai urutan Brand di Experience">
+                <i class="fas fa-layer-group"></i> Rapikan Urutan Sesuai Brand
+              </button>
+            </div>
+            <div id="works-brand-filter-pills" class="brand-filter-pills"></div>
+          </div>
+
+          <div id="works-list" class="works-grouped-list"></div>
         </section>
 
         <!-- TAB 5: IMPACT, SERVICES & CONTACT -->

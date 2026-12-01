@@ -13,6 +13,8 @@ import { SUPABASE_CONFIG, isSupabaseConfigured } from './shared/supabase-config.
 
 let state = null;
 let activeWorkTab = 'graphic';
+let activeWorkBrandFilter = 'ALL';
+const collapsedWorkBrands = new Set();
 let supabaseToken = sessionStorage.getItem('asyan_sb_token') || '';
 
 const $ = (sel) => document.querySelector(sel);
@@ -576,82 +578,387 @@ function updateWorkFormUI() {
   if (activeWorkTab === 'video') renderVideoCategoriesAdmin();
 }
 
+function resolveWorkBrandKey(item, companies) {
+  if (item.brandId) {
+    const byId = companies.find(c => c.id === item.brandId);
+    if (byId) return byId.id;
+  }
+  if (item.brandName && item.brandName.trim().toLowerCase() !== 'personal') {
+    const byName = companies.find(c => (c.company || '').trim().toLowerCase() === item.brandName.trim().toLowerCase());
+    if (byName) return byName.id;
+  }
+  return '__personal__';
+}
+
+function getBrandGroupsForWorks(items, companies) {
+  const groups = companies.map((c, orderIdx) => ({
+    key: c.id,
+    company: c.company || 'Unnamed Brand',
+    logo: c.logo || '',
+    orderNum: orderIdx + 1,
+    items: []
+  }));
+  groups.push({
+    key: '__personal__',
+    company: 'Personal',
+    logo: '',
+    orderNum: companies.length + 1,
+    items: []
+  });
+
+  const groupMap = new Map(groups.map(g => [g.key, g]));
+  items.forEach((item, globalIdx) => {
+    const key = resolveWorkBrandKey(item, companies);
+    const group = groupMap.get(key) || groupMap.get('__personal__');
+    group.items.push({ item, globalIdx });
+  });
+
+  return groups;
+}
+
+function renderWorksBrandToolbar(groups, totalCount) {
+  const pillsEl = $('#works-brand-filter-pills');
+  if (!pillsEl) return;
+
+  const validKeys = new Set(['ALL', ...groups.map(g => g.key)]);
+  if (!validKeys.has(activeWorkBrandFilter)) activeWorkBrandFilter = 'ALL';
+
+  const allPill = `
+    <button type="button" class="brand-filter-pill ${activeWorkBrandFilter === 'ALL' ? 'active' : ''}" onclick="setWorkBrandFilter('ALL')">
+      All Brands <span class="brand-filter-count">${totalCount}</span>
+    </button>
+  `;
+
+  const brandPills = groups.map(g => `
+    <button type="button" class="brand-filter-pill ${activeWorkBrandFilter === g.key ? 'active' : ''}" onclick="setWorkBrandFilter('${escapeHtml(g.key)}')">
+      ${escapeHtml(g.company)} <span class="brand-filter-count">${g.items.length}</span>
+    </button>
+  `).join('');
+
+  pillsEl.innerHTML = allPill + brandPills;
+}
+
+window.setWorkBrandFilter = (brandKey) => {
+  activeWorkBrandFilter = brandKey;
+  renderWorks();
+};
+
+window.toggleWorkBrandCollapse = (brandKey) => {
+  if (collapsedWorkBrands.has(brandKey)) collapsedWorkBrands.delete(brandKey);
+  else collapsedWorkBrands.add(brandKey);
+  renderWorks();
+};
+
+window.moveWorkInBrand = (globalIdx, dir) => {
+  const list = state.projects[activeWorkTab] || [];
+  const companies = state.companies || [];
+  const item = list[globalIdx];
+  if (!item) return;
+
+  const brandKey = resolveWorkBrandKey(item, companies);
+  const sameBrandIndices = [];
+  list.forEach((entry, idx) => {
+    if (resolveWorkBrandKey(entry, companies) === brandKey) {
+      sameBrandIndices.push(idx);
+    }
+  });
+
+  const localPos = sameBrandIndices.indexOf(globalIdx);
+  const targetLocalPos = localPos + dir;
+  if (localPos < 0 || targetLocalPos < 0 || targetLocalPos >= sameBrandIndices.length) return;
+
+  const swapIdxA = sameBrandIndices[localPos];
+  const swapIdxB = sameBrandIndices[targetLocalPos];
+  [list[swapIdxA], list[swapIdxB]] = [list[swapIdxB], list[swapIdxA]];
+
+  markUnsaved();
+  renderWorks();
+};
+
+function sortWorksByBrandOrder(showNotify = true) {
+  const list = state.projects[activeWorkTab];
+  if (!Array.isArray(list)) return;
+  const companies = state.companies || [];
+  const groups = getBrandGroupsForWorks(list, companies);
+  const sorted = [];
+  groups.forEach(g => {
+    g.items.forEach(({ item }) => {
+      if (g.key === '__personal__') {
+        item.brandId = '';
+        item.brandName = 'Personal';
+      } else {
+        item.brandId = g.key;
+        item.brandName = g.company;
+      }
+      sorted.push(item);
+    });
+  });
+  state.projects[activeWorkTab] = sorted;
+  markUnsaved();
+  renderWorks();
+  if (showNotify) showToast('Karya berhasil dirapikan sesuai urutan Brand!');
+}
+
+function attachWorksGroupedDrag(container) {
+  if (!container) return;
+  let dragFromGlobalIdx = null;
+  let dragFromBrandKey = null;
+
+  const cards = container.querySelectorAll('.item-card[data-global-idx]');
+  const groupBoxes = container.querySelectorAll('.brand-group-box[data-brand-key]');
+
+  const clearDragHighlights = () => {
+    container.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+    container.querySelectorAll('.drag-over-group').forEach(x => x.classList.remove('drag-over-group'));
+  };
+
+  cards.forEach(card => {
+    card.setAttribute('draggable', 'true');
+    card.addEventListener('dragstart', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+        e.preventDefault();
+        return;
+      }
+      dragFromGlobalIdx = Number(card.dataset.globalIdx);
+      dragFromBrandKey = card.dataset.brandKey;
+      card.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    card.addEventListener('dragend', () => {
+      card.classList.remove('is-dragging');
+      clearDragHighlights();
+      dragFromGlobalIdx = null;
+      dragFromBrandKey = null;
+    });
+
+    card.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      card.classList.add('drag-over');
+    });
+
+    card.addEventListener('dragleave', () => {
+      card.classList.remove('drag-over');
+    });
+
+    card.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearDragHighlights();
+
+      const toGlobalIdx = Number(card.dataset.globalIdx);
+      const toBrandKey = card.dataset.brandKey;
+      if (dragFromGlobalIdx === null || dragFromGlobalIdx === toGlobalIdx) return;
+
+      const list = state.projects[activeWorkTab] || [];
+      const companies = state.companies || [];
+      const movedItem = list[dragFromGlobalIdx];
+      if (!movedItem) return;
+
+      if (dragFromBrandKey === toBrandKey) {
+        // Reorder within the same brand only (preserving slots of other brands)
+        const sameBrandIndices = [];
+        const sameBrandItems = [];
+        list.forEach((entry, idx) => {
+          if (resolveWorkBrandKey(entry, companies) === toBrandKey) {
+            sameBrandIndices.push(idx);
+            sameBrandItems.push(entry);
+          }
+        });
+        const fromLocal = sameBrandIndices.indexOf(dragFromGlobalIdx);
+        const toLocal = sameBrandIndices.indexOf(toGlobalIdx);
+        if (fromLocal < 0 || toLocal < 0) return;
+
+        const [moved] = sameBrandItems.splice(fromLocal, 1);
+        sameBrandItems.splice(toLocal, 0, moved);
+        sameBrandIndices.forEach((slotIdx, i) => {
+          list[slotIdx] = sameBrandItems[i];
+        });
+      } else {
+        // Move to another brand and insert at target position
+        const targetCompany = companies.find(c => c.id === toBrandKey);
+        movedItem.brandId = targetCompany ? targetCompany.id : '';
+        movedItem.brandName = targetCompany ? targetCompany.company : 'Personal';
+        movedItem.subProjectId = '';
+        movedItem.subProjectName = '';
+
+        const [removed] = list.splice(dragFromGlobalIdx, 1);
+        const adjustedToIdx = dragFromGlobalIdx < toGlobalIdx ? toGlobalIdx - 1 : toGlobalIdx;
+        list.splice(adjustedToIdx, 0, removed);
+        showToast(`Dipindahkan ke ${movedItem.brandName}!`);
+      }
+
+      dragFromGlobalIdx = null;
+      dragFromBrandKey = null;
+      markUnsaved();
+      renderWorks();
+    });
+  });
+
+  groupBoxes.forEach(box => {
+    box.addEventListener('dragover', (e) => {
+      if (dragFromGlobalIdx === null) return;
+      e.preventDefault();
+      box.classList.add('drag-over-group');
+    });
+
+    box.addEventListener('dragleave', (e) => {
+      if (!box.contains(e.relatedTarget)) {
+        box.classList.remove('drag-over-group');
+      }
+    });
+
+    box.addEventListener('drop', (e) => {
+      if (dragFromGlobalIdx === null) return;
+      e.preventDefault();
+      clearDragHighlights();
+
+      const toBrandKey = box.dataset.brandKey;
+      if (!toBrandKey || toBrandKey === dragFromBrandKey) return;
+
+      const list = state.projects[activeWorkTab] || [];
+      const companies = state.companies || [];
+      const movedItem = list[dragFromGlobalIdx];
+      if (!movedItem) return;
+
+      const targetCompany = companies.find(c => c.id === toBrandKey);
+      movedItem.brandId = targetCompany ? targetCompany.id : '';
+      movedItem.brandName = targetCompany ? targetCompany.company : 'Personal';
+      movedItem.subProjectId = '';
+      movedItem.subProjectName = '';
+
+      dragFromGlobalIdx = null;
+      dragFromBrandKey = null;
+      markUnsaved();
+      renderWorks();
+      showToast(`Dipindahkan ke ${movedItem.brandName}!`);
+    });
+  });
+}
+
 async function renderWorks() {
-  const list = $('#works-list');
+  const listEl = $('#works-list');
   const items = state.projects[activeWorkTab] || [];
+  const companies = state.companies || [];
   const srcs = await Promise.all(items.map(i => resolveMediaSrc(i.src)));
+  const logoSrcs = await Promise.all(companies.map(c => resolveMediaSrc(c.logo)));
+  const logoMap = new Map(companies.map((c, i) => [c.id, logoSrcs[i] || c.logo || '']));
 
   const videoCats = getVideoCats();
-  const companies = state.companies || [];
+  const groups = getBrandGroupsForWorks(items, companies);
 
-  list.innerHTML = items.map((item, idx) => {
-    const resolved = srcs[idx];
-    const isVideo = activeWorkTab === 'video' || item.mediaType === 'video' || /\.(mp4|mov|webm)$/i.test(item.src || '');
-    let thumbHtml = '';
-    if (item.type === 'youtube' && item.youtubeId) {
-      thumbHtml = `<img class="item-thumb" src="https://img.youtube.com/vi/${escapeHtml(item.youtubeId)}/hqdefault.jpg" alt="${escapeHtml(item.title)}" />`;
-    } else if (isVideo && resolved) {
-      thumbHtml = `<video class="item-thumb" src="${escapeHtml(resolved)}" muted preload="metadata"></video>`;
-    } else if (resolved) {
-      thumbHtml = `<img class="item-thumb" src="${escapeHtml(resolved)}" alt="${escapeHtml(item.title)}" />`;
-    }
+  renderWorksBrandToolbar(groups, items.length);
 
-    const brandOptions = `<option value="">Personal</option>` + companies.map(c =>
-      `<option value="${escapeHtml(c.id)}" ${item.brandId === c.id ? 'selected' : ''}>${escapeHtml(c.company)}</option>`
-    ).join('');
+  const visibleGroups = activeWorkBrandFilter === 'ALL'
+    ? groups
+    : groups.filter(g => g.key === activeWorkBrandFilter);
 
-    const availSubs = getAllSubProjects(item.brandId || '', item.brandName || '');
-    const subOptions = `<option value="">No Sub-Project</option>` + availSubs.map(sp =>
-      `<option value="${escapeHtml(sp.id)}" ${item.subProjectId === sp.id ? 'selected' : ''}>${escapeHtml(sp.title)}</option>`
-    ).join('');
+  listEl.innerHTML = visibleGroups.map(group => {
+    const isCollapsed = collapsedWorkBrands.has(group.key);
+    const resolvedLogo = group.key !== '__personal__' ? logoMap.get(group.key) : '';
+    const logoHtml = resolvedLogo
+      ? `<img class="brand-group-logo" src="${escapeHtml(resolvedLogo)}" alt="${escapeHtml(group.company)}" />`
+      : `<span class="brand-group-logo" style="display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#64748b;"><i class="fas ${group.key === '__personal__' ? 'fa-user' : 'fa-building'}"></i></span>`;
 
-    const catSelectHtml = activeWorkTab === 'video'
-      ? `<select class="flat-input" onchange="updateWorkField(${idx}, 'category', this.value)" title="Video Category">
-          ${videoCats.map(cat => `<option value="${escapeHtml(cat)}" ${item.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
-        </select>`
-      : '';
+    const cardsHtml = group.items.map(({ item, globalIdx }, localIdx) => {
+      const resolved = srcs[globalIdx];
+      const isVideo = activeWorkTab === 'video' || item.mediaType === 'video' || /\.(mp4|mov|webm)$/i.test(item.src || '');
+      let thumbHtml = '';
+      if (item.type === 'youtube' && item.youtubeId) {
+        thumbHtml = `<img class="item-thumb" src="https://img.youtube.com/vi/${escapeHtml(item.youtubeId)}/hqdefault.jpg" alt="${escapeHtml(item.title)}" />`;
+      } else if (isVideo && resolved) {
+        thumbHtml = `<video class="item-thumb" src="${escapeHtml(resolved)}" muted preload="metadata"></video>`;
+      } else if (resolved) {
+        thumbHtml = `<img class="item-thumb" src="${escapeHtml(resolved)}" alt="${escapeHtml(item.title)}" />`;
+      }
 
-    const graphicFrameHtml = activeWorkTab === 'graphic'
-      ? `<div style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#475569;">
-            <span>Image Scale</span>
-            <span id="scale-val-${idx}">${item.imageScale || 100}%</span>
+      const brandOptions = `<option value="">Personal</option>` + companies.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${group.key === c.id ? 'selected' : ''}>${escapeHtml(c.company)}</option>`
+      ).join('');
+
+      const availSubs = getAllSubProjects(item.brandId || (group.key !== '__personal__' ? group.key : ''), item.brandName || group.company);
+      const subOptions = `<option value="">No Sub-Project</option>` + availSubs.map(sp =>
+        `<option value="${escapeHtml(sp.id)}" ${item.subProjectId === sp.id ? 'selected' : ''}>${escapeHtml(sp.title)}</option>`
+      ).join('');
+
+      const catSelectHtml = activeWorkTab === 'video'
+        ? `<select class="flat-input" onchange="updateWorkField(${globalIdx}, 'category', this.value)" title="Video Category">
+            ${videoCats.map(cat => `<option value="${escapeHtml(cat)}" ${item.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+          </select>`
+        : '';
+
+      const graphicFrameHtml = activeWorkTab === 'graphic'
+        ? `<div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#475569;">
+              <span>Image Scale</span>
+              <span id="scale-val-${globalIdx}">${item.imageScale || 100}%</span>
+            </div>
+            <input type="range" min="40" max="160" step="5" value="${item.imageScale || 100}"
+              oninput="updateWorkScale(${globalIdx}, this.value)"
+              style="width:100%;accent-color:#2563eb;cursor:pointer;" />
+            <select class="flat-input" onchange="updateWorkField(${globalIdx}, 'fitMode', this.value)" title="Image Fit">
+              <option value="cover" ${(!item.fitMode || item.fitMode === 'cover') ? 'selected' : ''}>Fit: Cover</option>
+              <option value="contain" ${item.fitMode === 'contain' ? 'selected' : ''}>Fit: Full Logo</option>
+            </select>
+          </div>`
+        : '';
+
+      return `
+        <div class="item-card" data-global-idx="${globalIdx}" data-brand-key="${escapeHtml(group.key)}">
+          <div class="drag-handle-bar">
+            <span><i class="fas fa-grip-vertical"></i> #${localIdx + 1}</span>
+            <span class="move-btns">
+              <button type="button" class="move-btn" onclick="moveWorkInBrand(${globalIdx}, -1)" title="Geser naik/kiri di brand ini">↑</button>
+              <button type="button" class="move-btn" onclick="moveWorkInBrand(${globalIdx}, 1)" title="Geser turun/kanan di brand ini">↓</button>
+            </span>
           </div>
-          <input type="range" min="40" max="160" step="5" value="${item.imageScale || 100}"
-            oninput="updateWorkScale(${idx}, this.value)"
-            style="width:100%;accent-color:#2563eb;cursor:pointer;" />
-          <select class="flat-input" onchange="updateWorkField(${idx}, 'fitMode', this.value)" title="Image Fit">
-            <option value="cover" ${(!item.fitMode || item.fitMode === 'cover') ? 'selected' : ''}>Fit: Cover</option>
-            <option value="contain" ${item.fitMode === 'contain' ? 'selected' : ''}>Fit: Full Logo</option>
+          ${thumbHtml}
+          <input type="text" class="flat-input" placeholder="Work title" value="${escapeHtml(item.title || '')}" oninput="updateWorkField(${globalIdx}, 'title', this.value)" />
+          <select class="flat-input" onchange="updateWorkBrand(${globalIdx}, this)" title="Brand / Client">
+            ${brandOptions}
           </select>
-        </div>`
-      : '';
+          <select class="flat-input" onchange="updateWorkSubProject(${globalIdx}, this)" title="Sub-Project / Event">
+            ${subOptions}
+          </select>
+          ${catSelectHtml}
+          ${graphicFrameHtml}
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
+            <input type="checkbox" ${item.showInPreview ? 'checked' : ''} onchange="toggleWorkPreview(${globalIdx}, this.checked)" />
+            Display on Home Card
+          </label>
+          <div class="item-actions">
+            <button class="flat-btn pink" onclick="deleteWork(${globalIdx})"><i class="fas fa-trash"></i> Remove</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const bodyHtml = isCollapsed
+      ? ''
+      : (group.items.length
+          ? `<div class="items-grid brand-group-grid">${cardsHtml}</div>`
+          : `<div class="brand-group-empty">Belum ada karya di ${escapeHtml(group.company)}. Pilih brand ini saat menambah karya atau drag karya ke sini.</div>`);
 
     return `
-      <div class="item-card" data-drag-idx="${idx}">
-        ${dragHeaderHtml('works', idx)}
-        ${thumbHtml}
-        <input type="text" class="flat-input" placeholder="Work title" value="${escapeHtml(item.title || '')}" oninput="updateWorkField(${idx}, 'title', this.value)" />
-        <select class="flat-input" onchange="updateWorkBrand(${idx}, this)" title="Brand / Client">
-          ${brandOptions}
-        </select>
-        <select class="flat-input" onchange="updateWorkSubProject(${idx}, this)" title="Sub-Project / Event">
-          ${subOptions}
-        </select>
-        ${catSelectHtml}
-        ${graphicFrameHtml}
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;">
-          <input type="checkbox" ${item.showInPreview ? 'checked' : ''} onchange="toggleWorkPreview(${idx}, this.checked)" />
-          Display on Home Card
-        </label>
-        <div class="item-actions">
-          <button class="flat-btn pink" onclick="deleteWork(${idx})"><i class="fas fa-trash"></i> Remove</button>
+      <div class="brand-group-box" data-brand-key="${escapeHtml(group.key)}">
+        <div class="brand-group-header" onclick="toggleWorkBrandCollapse('${escapeHtml(group.key)}')">
+          <div class="brand-group-title-wrap">
+            <span class="brand-group-order">#${group.orderNum}</span>
+            ${logoHtml}
+            <span class="brand-group-name">${escapeHtml(group.company)}</span>
+          </div>
+          <div class="brand-group-meta">
+            <span class="brand-group-count">${group.items.length} Works</span>
+            <i class="fas fa-chevron-${isCollapsed ? 'down' : 'up'}" style="color:#64748b;font-size:12px;"></i>
+          </div>
         </div>
+        ${bodyHtml}
       </div>
     `;
   }).join('');
 
-  attachDragReorder(list, () => state.projects[activeWorkTab], renderWorks);
+  attachWorksGroupedDrag(listEl);
 }
 
 window.updateWorkField = (idx, field, val) => {
@@ -1000,6 +1307,10 @@ function setupActions() {
   });
 
   $('#work-brand-select')?.addEventListener('change', populateSubProjectSelect);
+
+  $('#btn-sort-works-by-brand')?.addEventListener('click', () => {
+    sortWorksByBrandOrder(true);
+  });
 
   $('#btn-add-work').addEventListener('click', () => {
     const title = $('#work-title').value.trim() || 'Untitled';
